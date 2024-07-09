@@ -11,17 +11,20 @@
 # @param database_path Path to the database executable
 # @author Werner Dijkerman <ikben@werner-dijkerman.nl>
 class zabbix::database::postgresql (
-  $zabbix_type                                        = '',
-  $zabbix_version                                     = $zabbix::params::zabbix_version,
-  $database_schema_path                               = '',
-  $database_name                                      = '',
-  $database_user                                      = '',
-  $database_password                                  = '',
-  $database_host                                      = '',
-  Stdlib::Port::Unprivileged $database_port           = 5432,
-  $database_path                                      = $zabbix::params::database_path,
+  Variant[Sensitive[String], String] $database_password,
+  $zabbix_type                                          = '',
+  $zabbix_version                                       = $zabbix::params::zabbix_version,
+  $database_schema_path                                 = '',
+  $database_name                                        = '',
+  $database_user                                        = '',
+  $database_host                                        = '',
+  Stdlib::Port::Unprivileged $database_port             = 5432,
+  $database_path                                        = $zabbix::params::database_path,
 ) inherits zabbix::params {
   assert_private()
+
+  # TODO: use EPP instead of ERB, as EPP can handle Sensitive natively
+  $database_password_unsensitive = $database_password.unwrap
 
   if $database_schema_path != false and $database_schema_path != '' {
     $schema_path = $database_schema_path
@@ -44,7 +47,7 @@ class zabbix::database::postgresql (
     "PGHOST=${database_host}",
     "PGPORT=${database_port}",
     "PGUSER=${database_user}",
-    "PGPASSWORD=${database_password}",
+    "PGPASSWORD=${database_password_unsensitive}",
     "PGDATABASE=${database_name}",
   ]
 
@@ -53,6 +56,10 @@ class zabbix::database::postgresql (
     path        => "/bin:/usr/bin:/usr/local/sbin:/usr/local/bin:${database_path}",
     creates     => $done_file,
     provider    => 'shell',
-    environment => $exec_env,
+    environment => if $database_password =~ Sensitive {
+      Sensitive($exec_env)
+    } else {
+      $exec_env
+    },
   }
 }
