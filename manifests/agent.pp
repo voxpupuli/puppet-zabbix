@@ -205,7 +205,12 @@ class zabbix::agent (
   $userparameter                                       = $zabbix::params::agent_userparameter,
   Optional[String[1]] $loadmodulepath                  = $zabbix::params::agent_loadmodulepath,
   $loadmodule                                          = $zabbix::params::agent_loadmodule,
-  Optional[Variant[Array[Enum['unencrypted','psk','cert']],Enum['unencrypted','psk','cert']]] $tlsaccept = $zabbix::params::agent_tlsaccept,
+  Optional[
+    Variant[
+      Array[Enum['unencrypted','psk','cert']],
+      Enum['unencrypted','psk','cert']
+    ]
+  ] $tlsaccept                                         = $zabbix::params::agent_tlsaccept,
   $tlscafile                                           = $zabbix::params::agent_tlscafile,
   $tlscertfile                                         = $zabbix::params::agent_tlscertfile,
   Optional[String[1]] $tlscertissuer                   = undef,
@@ -217,20 +222,20 @@ class zabbix::agent (
   Optional[String[1]] $tlscipherpsk                    = $zabbix::params::agent_tlscipherpsk,
   Optional[String[1]] $tlscipherpsk13                  = $zabbix::params::agent_tlscipherpsk13,
   Optional[Enum['unencrypted','psk','cert']] $tlsconnect = $zabbix::params::agent_tlsconnect,
-  $tlscrlfile                                          = $zabbix::params::agent_tlscrlfile,
-  $tlskeyfile                                          = $zabbix::params::agent_tlskeyfile,
-  $tlspskfile                                          = $zabbix::params::agent_tlspskfile,
-  $tlspskidentity                                      = $zabbix::params::agent_tlspskidentity,
-  $tlsservercertissuer                                 = $zabbix::params::agent_tlsservercertissuer,
-  $tlsservercertsubject                                = $zabbix::params::agent_tlsservercertsubject,
-  Optional[String[1]] $agent_config_owner              = $zabbix::params::agent_config_owner,
-  Optional[String[1]] $agent_config_group              = $zabbix::params::agent_config_group,
-  Boolean $manage_selinux                              = $zabbix::params::manage_selinux,
-  Array[String] $selinux_require                       = $zabbix::params::selinux_require,
-  Hash[String, Array] $selinux_rules                   = $zabbix::params::selinux_rules,
-  String $additional_service_params                    = $zabbix::params::additional_service_params,
-  String $service_type                                 = $zabbix::params::service_type,
-  Boolean $manage_startup_script                       = $zabbix::params::manage_startup_script,
+  $tlscrlfile                                            = $zabbix::params::agent_tlscrlfile,
+  $tlskeyfile                                            = $zabbix::params::agent_tlskeyfile,
+  $tlspskfile                                            = $zabbix::params::agent_tlspskfile,
+  $tlspskidentity                                        = $zabbix::params::agent_tlspskidentity,
+  $tlsservercertissuer                                   = $zabbix::params::agent_tlsservercertissuer,
+  $tlsservercertsubject                                  = $zabbix::params::agent_tlsservercertsubject,
+  Optional[String[1]] $agent_config_owner                = $zabbix::params::agent_config_owner,
+  Optional[String[1]] $agent_config_group                = $zabbix::params::agent_config_group,
+  Boolean $manage_selinux                                = $zabbix::params::manage_selinux,
+  Array[String] $selinux_require                         = $zabbix::params::selinux_require,
+  Hash[String, Array] $selinux_rules                     = $zabbix::params::selinux_rules,
+  String $additional_service_params                      = $zabbix::params::additional_service_params,
+  String $service_type                                   = $zabbix::params::service_type,
+  Boolean $manage_startup_script                         = $zabbix::params::manage_startup_script,
 ) inherits zabbix::params {
   $agent2 = $zabbix_package_agent == 'zabbix-agent2'
 

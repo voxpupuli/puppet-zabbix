@@ -64,6 +64,13 @@ describe 'zabbix::database::postgresql' do
             it { is_expected.to contain_exec('zabbix_create.sql').with_environment(expected_environment.map { |v| v.start_with?('PGPORT=') ? 'PGPORT=6432' : v }) }
             it { is_expected.to contain_class('zabbix::params') }
           end
+
+          describe 'when database_password is Sensitive' do
+            let(:params) { super().merge(database_password: sensitive('zabbix-server')) }
+
+            it { is_expected.to compile.with_all_deps }
+            it { is_expected.to contain_exec('zabbix_create.sql').with(environment: sensitive(expected_environment)) }
+          end
         end
 
         describe 'when zabbix_type is proxy' do
@@ -95,6 +102,13 @@ describe 'zabbix::database::postgresql' do
             it { is_expected.to compile.with_all_deps }
             it { is_expected.to contain_exec('zabbix_create.sql').with_environment(expected_environment.map { |v| v.start_with?('PGPORT=') ? 'PGPORT=6432' : v }) }
             it { is_expected.to contain_class('zabbix::params') }
+          end
+
+          describe 'when database_password is Sensitive' do
+            let(:params) { super().merge(database_password: sensitive('zabbix-proxy')) }
+
+            it { is_expected.to compile.with_all_deps }
+            it { is_expected.to contain_exec('zabbix_create.sql').with(environment: sensitive(expected_environment)) }
           end
         end
       end
