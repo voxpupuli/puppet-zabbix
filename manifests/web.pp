@@ -262,6 +262,8 @@ class zabbix::web (
   if $manage_vhost {
     include apache
     include apache::mod::dir
+
+    Package[$zabbix_web_package] -> Class['apache']
     if $facts['os']['family'] == 'RedHat' {
       include apache::mod::proxy
       include apache::mod::proxy_fcgi
