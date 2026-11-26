@@ -293,6 +293,24 @@ describe 'zabbix::agent' do
         it { is_expected.to contain_file(config_path).with_content %r{^Alias=name2$} }
       end
 
+      context 'with the configuration directory on Windows', if: facts[:os]['name'] == 'windows' do
+        let :params do
+          {}
+        end
+
+        it { is_expected.to contain_file('C:/ProgramData/zabbix').with_ensure('directory').that_comes_before("File[#{config_path}]") }
+
+        context 'when ensure is absent' do
+          let :params do
+            {
+              ensure: 'absent',
+            }
+          end
+
+          it { is_expected.not_to contain_file('C:/ProgramData/zabbix') }
+        end
+      end
+
       context 'when declaring ensure is absent' do
         let :params do
           {
