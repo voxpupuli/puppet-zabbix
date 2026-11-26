@@ -239,6 +239,10 @@ class zabbix::web (
     tag     => 'zabbix',
   }
 
+  if $manage_resources {
+    Package[$zabbix_web_package] -> File[$zabbix_template_dir]
+  }
+
   # Webinterface config file
   file { '/etc/zabbix/web/zabbix.conf.php':
     ensure  => file,
