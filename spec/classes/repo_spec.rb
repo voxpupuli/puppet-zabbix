@@ -84,7 +84,11 @@ describe 'zabbix::repo' do
             }
           end
 
-          it { is_expected.to contain_yumrepo('zabbix-nonsupported').with_baseurl('https://example.com/foo') }
+          if facts[:os]['name'] == 'Amazon'
+            it { is_expected.not_to contain_yumrepo('zabbix-nonsupported') }
+          else
+            it { is_expected.to contain_yumrepo('zabbix-nonsupported').with_baseurl('https://example.com/foo') }
+          end
         end
 
         context 'when unsupported_repo_gpg_key_location is "https://example.com/bar"' do
@@ -94,11 +98,18 @@ describe 'zabbix::repo' do
             }
           end
 
-          it { is_expected.to contain_yumrepo('zabbix-nonsupported').with_gpgkey('https://example.com/bar/RPM-GPG-KEY-ZABBIX-79EA5ED4') } if facts[:os]['release']['major'].to_i < 9
-          it { is_expected.to contain_yumrepo('zabbix-nonsupported').with_gpgkey('https://example.com/bar/RPM-GPG-KEY-ZABBIX-08EFA7DD') } if facts[:os]['release']['major'].to_i >= 9
+          if facts[:os]['name'] == 'Amazon'
+            it { is_expected.not_to contain_yumrepo('zabbix-nonsupported') }
+          else
+            it { is_expected.to contain_yumrepo('zabbix-nonsupported').with_gpgkey('https://example.com/bar/RPM-GPG-KEY-ZABBIX-79EA5ED4') } if facts[:os]['release']['major'].to_i < 9
+            it { is_expected.to contain_yumrepo('zabbix-nonsupported').with_gpgkey('https://example.com/bar/RPM-GPG-KEY-ZABBIX-08EFA7DD') } if facts[:os]['release']['major'].to_i >= 9
+          end
         end
 
         major = facts[:os]['release']['major']
+        # Zabbix publishes a dedicated repository for Amazon Linux and has no
+        # non-supported repository for it.
+        repo_name = (facts[:os]['name'] == 'Amazon') ? 'amazonlinux' : 'rhel'
 
         context "on RedHat #{major} and Zabbix 7.0" do
           let :params do
@@ -108,12 +119,17 @@ describe 'zabbix::repo' do
             }
           end
 
-          it { is_expected.to contain_yumrepo('zabbix').with_baseurl("https://repo.zabbix.com/zabbix/7.0/rhel/#{major}/$basearch/") }
+          it { is_expected.to contain_yumrepo('zabbix').with_baseurl("https://repo.zabbix.com/zabbix/7.0/#{repo_name}/#{major}/$basearch/") }
           it { is_expected.to contain_yumrepo('zabbix').with_gpgkey('https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-B5333005') }
-          it { is_expected.to contain_yumrepo('zabbix-nonsupported').with_baseurl("https://repo.zabbix.com/non-supported/rhel/#{major}/$basearch/") }
 
-          it { is_expected.to contain_yumrepo('zabbix-nonsupported').with_gpgkey('https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-79EA5ED4') } if facts[:os]['release']['major'].to_i < 9
-          it { is_expected.to contain_yumrepo('zabbix-nonsupported').with_gpgkey('https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-08EFA7DD') } if facts[:os]['release']['major'].to_i >= 9
+          if facts[:os]['name'] == 'Amazon'
+            it { is_expected.not_to contain_yumrepo('zabbix-nonsupported') }
+          else
+            it { is_expected.to contain_yumrepo('zabbix-nonsupported').with_baseurl("https://repo.zabbix.com/non-supported/rhel/#{major}/$basearch/") }
+
+            it { is_expected.to contain_yumrepo('zabbix-nonsupported').with_gpgkey('https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-79EA5ED4') } if facts[:os]['release']['major'].to_i < 9
+            it { is_expected.to contain_yumrepo('zabbix-nonsupported').with_gpgkey('https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-08EFA7DD') } if facts[:os]['release']['major'].to_i >= 9
+          end
         end
       end
     end

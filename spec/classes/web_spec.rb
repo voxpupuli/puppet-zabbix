@@ -43,7 +43,8 @@ describe 'zabbix::web' do
 
         it { is_expected.to contain_apt__source('zabbix') }                              if facts[:os]['family'] == 'Debian'
         it { is_expected.to contain_yumrepo('zabbix') }                                  if facts[:os]['family'] == 'RedHat'
-        it { is_expected.to contain_yumrepo('zabbix-nonsupported') }                     if facts[:os]['family'] == 'RedHat'
+        it { is_expected.to contain_yumrepo('zabbix-nonsupported') }                     if facts[:os]['family'] == 'RedHat' && facts[:os]['name'] != 'Amazon'
+        it { is_expected.not_to contain_yumrepo('zabbix-nonsupported') }                 if facts[:os]['family'] == 'RedHat' && facts[:os]['name'] == 'Amazon'
         it { is_expected.to contain_service('php-fpm') }                                 if facts[:os]['family'] == 'RedHat'
         it { is_expected.to contain_file('/etc/php-fpm.d/zabbix.conf') }                 if facts[:os]['family'] == 'RedHat'
       end

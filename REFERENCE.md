@@ -3648,6 +3648,7 @@ Data type: `Optional[Stdlib::HTTPUrl]`
 
 A custom repo location for unsupported content (e.g. your own mirror)
 Currently only supported under RedHat based systems.
+Ignored on Amazon Linux, which has no non-supported repository.
 
 Default value: `$zabbix::params::unsupported_repo_location`
 
