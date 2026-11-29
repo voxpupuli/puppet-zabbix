@@ -91,6 +91,26 @@ class zabbix::params {
       $agent_loadmodulepath     = '/usr/lib/modules'
       $manage_startup_script    = false
     }
+    'Suse': {
+      $server_fpinglocation     = '/usr/sbin/fping'
+      $server_fping6location    = '/usr/sbin/fping6'
+      $proxy_fpinglocation      = '/usr/sbin/fping'
+      $proxy_fping6location     = '/usr/sbin/fping6'
+      $manage_repo              = true
+      $manage_choco             = false
+      $zabbix_package_agent     = 'zabbix-agent'
+      $agent_configfile_path    = '/etc/zabbix/zabbix_agentd.conf'
+      $agent_config_owner       = 'zabbix'
+      $agent_zabbix_user        = 'zabbix'
+      $agent_config_group       = 'zabbix'
+      $agent_pidfile            = '/var/run/zabbix/zabbix_agentd.pid'
+      $agent_servicename        = 'zabbix-agent'
+      $agent_include            = '/etc/zabbix/zabbix_agentd.d'
+      $server_zabbix_user       = 'zabbix'
+      $zabbix_package_provider  = undef
+      $agent_loadmodulepath     = '/usr/lib/modules'
+      $manage_startup_script    = false
+    }
     'windows': {
       $manage_repo             = false
       $manage_choco            = true
@@ -491,6 +511,13 @@ class zabbix::params {
 
   $default_web_config_owner = $facts['os']['family'] ? {
     'Debian' => 'www-data',
+    'Suse'   => 'wwwrun',
+    default  => 'apache',
+  }
+
+  $default_web_config_group = $facts['os']['family'] ? {
+    'Debian' => 'www-data',
+    'Suse'   => 'www',
     default  => 'apache',
   }
 
@@ -513,11 +540,11 @@ class zabbix::params {
     if $_web_config_group =~ /^\S+$/ {
       $web_config_group = $_web_config_group
     } else {
-      $web_config_group = $default_web_config_owner
+      $web_config_group = $default_web_config_group
     }
   } else {
     # getvar returned undef
-    $web_config_group = $default_web_config_owner
+    $web_config_group = $default_web_config_group
   }
 
   # the package provider we use to install the zabbixapi gem
