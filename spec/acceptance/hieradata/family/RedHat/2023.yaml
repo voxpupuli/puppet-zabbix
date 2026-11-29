@@ -1,0 +1,11 @@
+---
+postgresql::globals::manage_package_repo: false
+postgresql::globals::version: '15'
+# AL2023 ships versioned PostgreSQL package names, but the service and data
+# directory are unversioned.
+postgresql::globals::service_name: 'postgresql'
+postgresql::globals::datadir: '/var/lib/pgsql/data'
+postgresql::globals::confdir: '/var/lib/pgsql/data'
+postgresql::globals::bindir: '/usr/bin'
+# AL2023 does not ship the en_US.UTF-8 locale.
+postgresql::globals::locale: 'C.UTF-8'

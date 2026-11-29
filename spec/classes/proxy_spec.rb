@@ -42,7 +42,11 @@ describe 'zabbix::proxy' do
 
         case facts[:os]['family']
         when 'RedHat'
-          it { is_expected.to contain_yumrepo('zabbix-nonsupported') }
+          if facts[:os]['name'] == 'Amazon'
+            it { is_expected.not_to contain_yumrepo('zabbix-nonsupported') }
+          else
+            it { is_expected.to contain_yumrepo('zabbix-nonsupported') }
+          end
           it { is_expected.to contain_yumrepo('zabbix') }
         when 'Debian'
           it { is_expected.to contain_apt__source('zabbix') }
