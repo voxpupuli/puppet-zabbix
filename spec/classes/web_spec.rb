@@ -83,7 +83,7 @@ describe 'zabbix::web' do
           super().merge(zabbix_version: zabbix_version)
         end
 
-        packages = (facts[:os]['family'] == 'RedHat') ? %w[zabbix-web zabbix-web-pgsql] : %w[zabbix-frontend-php php-pgsql]
+        packages = (facts[:os]['family'] == 'Debian') ? %w[zabbix-frontend-php php-pgsql] : %w[zabbix-web zabbix-web-pgsql]
         packages.each do |package|
           it { is_expected.to contain_package(package) }
         end
@@ -95,7 +95,7 @@ describe 'zabbix::web' do
           super().merge(database_type: 'mysql')
         end
 
-        packages = (facts[:os]['family'] == 'RedHat') ? %w[zabbix-web-mysql zabbix-web] : %w[zabbix-frontend-php php-mysql]
+        packages = (facts[:os]['family'] == 'Debian') ? %w[zabbix-frontend-php php-mysql] : %w[zabbix-web-mysql zabbix-web]
         packages.each do |package|
           it { is_expected.to contain_package(package) }
         end

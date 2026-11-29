@@ -161,7 +161,7 @@ describe 'zabbix::server' do
 
         context 'it creates a startup script' do
           case facts[:os]['family']
-          when 'Archlinux', 'Debian', 'Gentoo', 'RedHat'
+          when 'Archlinux', 'Debian', 'Gentoo', 'RedHat', 'Suse'
             it { is_expected.to contain_file('/etc/init.d/zabbix-server').with_ensure('absent') }
             it { is_expected.to contain_file('/etc/systemd/system/zabbix-server.service').with_ensure('file') }
             it { is_expected.to contain_systemd__unit_file('zabbix-server.service') }

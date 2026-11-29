@@ -118,4 +118,35 @@ describe 'zabbix::repo' do
       end
     end
   end
+
+  describe 'on SLES 15' do
+    let :facts do
+      {
+        os: {
+          name: 'SLES',
+          family: 'Suse',
+          release: { major: '15', minor: '6', full: '15.6' },
+          architecture: 'x86_64',
+          hardware: 'x86_64',
+          distro: { id: 'SLES', codename: 'n/a', description: 'SUSE Linux Enterprise Server 15' },
+          selinux: { enabled: false },
+        },
+        kernel: 'Linux',
+        systemd: true,
+        service_provider: 'systemd',
+      }
+    end
+
+    let :params do
+      {
+        zabbix_version: '7.0',
+        manage_repo: true,
+      }
+    end
+
+    it { is_expected.to compile.with_all_deps }
+    it { is_expected.to contain_file('/etc/zypp/repos.d/zabbix.repo').with_content(%r{https://repo\.zabbix\.com/zabbix/7\.0/sles/15/\$basearch/}) }
+    it { is_expected.to contain_file('/etc/zypp/repos.d/zabbix.repo').with_content(%r{gpgkey=https://repo\.zabbix\.com/RPM-GPG-KEY-ZABBIX-B5333005}) }
+    it { is_expected.to contain_exec('zypper_refresh_zabbix') }
+  end
 end
