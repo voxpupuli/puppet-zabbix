@@ -84,7 +84,8 @@
 # @param vaulturl Vault server HTTP[S] URL. System-wide CA certificates directory will be used if SSLCALocation is not specified.
 # @param snmptrapperfile Temporary file used for passing data from snmp trap daemon to the server.
 # @param snmptrapper If 1, snmp trapper process is started.
-# @param listenip List of comma delimited ip addresses that the trapper should listen on.
+# @param listenip
+#   IP, array of IPs, comma delimited list of IPs, or network interface that the trapper should listen on.
 # @param housekeepingfrequency How often Zabbix will perform housekeeping procedure (in hours).
 # @param cachesize Size of configuration cache, in MB.
 # @param startdbsyncers Number of pre-forked instances of db syncers.
@@ -253,7 +254,7 @@ class zabbix::proxy (
   $vmwaretimeout                                                              = $zabbix::params::proxy_vmwaretimeout,
   $snmptrapperfile                                                            = $zabbix::params::proxy_snmptrapperfile,
   $snmptrapper                                                                = $zabbix::params::proxy_snmptrapper,
-  $listenip                                                                   = $zabbix::params::proxy_listenip,
+  Optional[Zabbix::Proxy::Listenip] $listenip                                 = $zabbix::params::proxy_listenip,
   $housekeepingfrequency                                                      = $zabbix::params::proxy_housekeepingfrequency,
   $cachesize                                                                  = $zabbix::params::proxy_cachesize,
   $startdbsyncers                                                             = $zabbix::params::proxy_startdbsyncers,
@@ -303,20 +304,33 @@ class zabbix::proxy (
     fail('Archlinux is currently not supported for zabbix::proxy ')
   }
 
-  # Find if listenip is set. If not, we can set to specific ip or
-  # to network name. If more than 1 interfaces are available, we
-  # can find the ipaddress of this specific interface if listenip
-  # is set to for example "eth1" or "bond0.73".
-  if ($listenip != undef) {
-    if ($listenip =~ /^(eth|lo|bond|lxc|eno|tap|tun).*/) {
-      $listen_ip = getvar("::ipaddress_${listenip}")
-    } elsif $listenip =~ Stdlib::IP::Address {
-      $listen_ip = $listenip
-    } else {
+  # listenip can be an ip address, an array or comma delimited list of
+  # ip addresses, or a network interface name (for example "eth1" or
+  # "bond0.73") in which case the ip address of that interface is used.
+  case $listenip {
+    undef: {
       $listen_ip = undef
     }
-  } else {
-    $listen_ip = undef
+    Array: {
+      $listen_ip = $listenip.join(',')
+    }
+    Stdlib::IP::Address::Nosubnet: {
+      $listen_ip = $listenip
+    }
+    /,/: {
+      $listenip.split(',').each |$ip| {
+        unless $ip =~ Stdlib::IP::Address::Nosubnet {
+          fail("zabbix::proxy::listenip: '${ip}' is not a valid IP address")
+        }
+      }
+      $listen_ip = $listenip
+    }
+    default: {
+      $listen_ip = fact("networking.interfaces.\"${listenip}\".ip")
+      unless $listen_ip {
+        fail("zabbix::proxy::listenip: no IP address found for interface '${listenip}'")
+      }
+    }
   }
 
   # So if manage_resources is set to true, we can send some data
@@ -324,6 +338,12 @@ class zabbix::proxy (
   # is set to false, you'll get warnings like this:
   # "Warning: You cannot collect without storeconfigs being set"
   if $manage_resources {
+    # zabbix_proxy only accepts a single ip address.
+    $resource_ip = $listen_ip ? {
+      undef   => undef,
+      default => $listen_ip.split(',')[0],
+    }
+
     if String($mode) == '0' {
       # Active proxies don't use `ipaddress`, `use_ip` or `port`.
       class { 'zabbix::resources::proxy':
@@ -333,7 +353,7 @@ class zabbix::proxy (
     } else {
       class { 'zabbix::resources::proxy':
         hostname  => $hostname,
-        ipaddress => $listen_ip,
+        ipaddress => $resource_ip,
         use_ip    => $use_ip,
         mode      => $mode,
         port      => $listenport,

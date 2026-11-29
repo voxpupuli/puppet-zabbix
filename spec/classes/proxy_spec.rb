@@ -93,6 +93,94 @@ describe 'zabbix::proxy' do
         it { is_expected.to contain_zabbix__userparameters('Zabbix_Proxy') }
       end
 
+      context 'with listenip set to an interface name' do
+        let :facts do
+          facts.merge(networking: facts[:networking].merge('interfaces' => { 'eth1' => { 'ip' => '10.0.0.5' } }))
+        end
+        let :params do
+          {
+            listenip: 'eth1',
+            manage_resources: true,
+            mode: 1,
+          }
+        end
+
+        it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^ListenIP=10.0.0.5$} }
+        it { is_expected.to contain_class('zabbix::resources::proxy').with_ipaddress('10.0.0.5') }
+      end
+
+      context 'with listenip set to an interface name containing a dot' do
+        let :facts do
+          facts.merge(networking: facts[:networking].merge('interfaces' => { 'bond0.73' => { 'ip' => '10.0.0.7' } }))
+        end
+        let :params do
+          {
+            listenip: 'bond0.73',
+          }
+        end
+
+        it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^ListenIP=10.0.0.7$} }
+      end
+
+      context 'with listenip set to an unknown interface name' do
+        let :params do
+          {
+            listenip: 'eth9',
+          }
+        end
+
+        it { is_expected.to compile.and_raise_error(%r{no IP address found for interface 'eth9'}) }
+      end
+
+      context 'with listenip set to a list of IP addresses' do
+        let :params do
+          {
+            listenip: '10.0.0.5,10.0.0.6',
+            manage_resources: true,
+            mode: 1,
+          }
+        end
+
+        it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^ListenIP=10.0.0.5,10.0.0.6$} }
+        it { is_expected.to contain_class('zabbix::resources::proxy').with_ipaddress('10.0.0.5') }
+      end
+
+      ['10.0.0.5,999.999.999.999', 'abc,def'].each do |listenip|
+        context "with listenip set to an invalid list of IP addresses (#{listenip})" do
+          let :params do
+            {
+              listenip: listenip,
+            }
+          end
+
+          it { is_expected.to compile.and_raise_error(%r{is not a valid IP address}) }
+        end
+      end
+
+      context 'with listenip set to an array of IP addresses' do
+        let :params do
+          {
+            listenip: ['10.0.0.5', '10.0.0.6'],
+          }
+        end
+
+        it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^ListenIP=10.0.0.5,10.0.0.6$} }
+      end
+
+      context 'without listenip' do
+        it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').without_content %r{^ListenIP=} }
+      end
+
+      context 'with listenip set to an invalid value' do
+        let :params do
+          {
+            listenip: "10.0.0.5\nStartPollers=0",
+          }
+        end
+
+        it { is_expected.to compile.and_raise_error(%r{parameter 'listenip'}) }
+      end
+
       context 'with zabbix::database::postgresql class' do
         let :params do
           {

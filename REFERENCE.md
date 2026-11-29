@@ -52,6 +52,7 @@
 
 * [`Zabbix::Databases`](#Zabbix--Databases): Type for supported databases by the zabbix module
 * [`Zabbix::Historyics`](#Zabbix--Historyics): Type for size values in bytes (also allows k/K and m/M as appendix)
+* [`Zabbix::Proxy::Listenip`](#Zabbix--Proxy--Listenip): Type for zabbix::proxy ListenIP which can be an IP, an array or comma delimited list of IPs, or a network interface name
 
 ## Classes
 
@@ -3230,9 +3231,9 @@ Default value: `$zabbix::params::proxy_snmptrapper`
 
 ##### <a name="-zabbix--proxy--listenip"></a>`listenip`
 
-Data type: `Any`
+Data type: `Optional[Zabbix::Proxy::Listenip]`
 
-List of comma delimited ip addresses that the trapper should listen on.
+IP, array of IPs, comma delimited list of IPs, or network interface that the trapper should listen on.
 
 Default value: `$zabbix::params::proxy_listenip`
 
@@ -6416,3 +6417,10 @@ Alias of `Enum['postgresql', 'mysql', 'sqlite']`
 Type for size values in bytes (also allows k/K and m/M as appendix)
 
 Alias of `Optional[Pattern[/^\d+[k|K|m|M]?$/]]`
+
+### <a name="Zabbix--Proxy--Listenip"></a>`Zabbix::Proxy::Listenip`
+
+Only the format of comma delimited lists and interface names is checked here.
+zabbix::proxy validates each IP in the list and fails if the interface has no IP.
+
+Alias of `Variant[Stdlib::IP::Address::Nosubnet, Array[Stdlib::IP::Address::Nosubnet, 1], Pattern[/\A[0-9a-fA-F:.]+(,[0-9a-fA-F:.]+)+\z/], Pattern[/\A\w[\w.:-]*\z/]]`
