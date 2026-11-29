@@ -332,6 +332,7 @@ class zabbix::agent (
         additional_service_params => $additional_service_params,
         service_type              => $service_type,
         service_name              => 'zabbix-agent',
+        agent2                    => $agent2,
         require                   => Package[$zabbix_package_agent],
       }
       $startup_require = Zabbix::Startup[$servicename]

@@ -5792,6 +5792,7 @@ The following parameters are available in the `zabbix::startup` defined type:
 * [`service_type`](#-zabbix--startup--service_type)
 * [`manage_database`](#-zabbix--startup--manage_database)
 * [`service_name`](#-zabbix--startup--service_name)
+* [`agent2`](#-zabbix--startup--agent2)
 
 ##### <a name="-zabbix--startup--pidfile"></a>`pidfile`
 
@@ -5866,6 +5867,14 @@ Data type: `Optional[String]`
 Name of the service. Defaults to the resource name
 
 Default value: `$name`
+
+##### <a name="-zabbix--startup--agent2"></a>`agent2`
+
+Data type: `Boolean`
+
+Whether the agent is Zabbix agent 2
+
+Default value: `false`
 
 ### <a name="zabbix--template"></a>`zabbix::template`
 
