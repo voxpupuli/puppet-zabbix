@@ -439,30 +439,24 @@ class zabbix::proxy (
     }
   }
 
-  $before_database = $manage_service ? {
-    true  => [
-      Service[$proxy_service_name],
-      Class["zabbix::database::${database_type}"],
-    ],
-    false => Class["zabbix::database::${database_type}"],
+  $before_database = $manage_database ? {
+    true  => [Class["zabbix::database::${database_type}"]],
+    false => [],
   }
 
-  # if we want to manage the databases, we do
-  # some stuff. (for maintaining database only.)
-  if $manage_database {
-    class { 'zabbix::database':
-      database_type     => $database_type,
-      zabbix_type       => 'proxy',
-      database_name     => $database_name,
-      database_user     => $database_user,
-      database_password => $database_password,
-      database_host     => $database_host,
-      database_charset  => $database_charset,
-      database_collate  => $database_collate,
-      zabbix_proxy      => $zabbix_proxy,
-      zabbix_proxy_ip   => $zabbix_proxy_ip,
-      before            => $before_database,
-    }
+  class { 'zabbix::database':
+    manage_database   => $manage_database,
+    database_type     => $database_type,
+    zabbix_type       => 'proxy',
+    database_name     => $database_name,
+    database_user     => $database_user,
+    database_password => $database_password,
+    database_host     => $database_host,
+    database_charset  => $database_charset,
+    database_collate  => $database_collate,
+    zabbix_proxy      => $zabbix_proxy,
+    zabbix_proxy_ip   => $zabbix_proxy_ip,
+    before            => $before_database,
   }
 
   # Configuring the zabbix-proxy configuration file
