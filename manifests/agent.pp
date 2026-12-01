@@ -334,7 +334,13 @@ class zabbix::agent (
         service_name              => 'zabbix-agent',
         require                   => Package[$zabbix_package_agent],
       }
+      $startup_require = Zabbix::Startup[$servicename]
     }
+    else {
+      $startup_require = undef
+    }
+  } else {
+    $startup_require = undef
   }
 
   if $agent_configfile_path != '/etc/zabbix/zabbix_agentd.conf' and $facts['kernel'] != 'windows' {
@@ -344,10 +350,7 @@ class zabbix::agent (
     }
   }
 
-  $service_require = $manage_startup_script ? {
-    true  => [Package[$zabbix_package_agent], Zabbix::Startup[$servicename]],
-    false => Package[$zabbix_package_agent]
-  }
+  $service_require = delete_undef_values([Package[$zabbix_package_agent], $startup_require])
 
   # Controlling the 'zabbix-agent' service
   service { $servicename:
