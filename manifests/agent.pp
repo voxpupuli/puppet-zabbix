@@ -235,14 +235,15 @@ class zabbix::agent (
   $agent2 = $zabbix_package_agent == 'zabbix-agent2'
 
   # Set up overrides if the ensure parameter is set to 'absent'
-  $dir_ensure = $ensure ? { 'absent' => $ensure, default => 'directory' }
-  $file_ensure = $ensure ? { 'absent' => $ensure, default => 'file' }
-  $include_dir_force = $ensure ? { 'absent' => true, default => undef }
-  $_include_dir_purge = $ensure ? { 'absent' => true, default => $include_dir_purge }
-  $_manage_repo = $ensure ? { 'absent' => false, default => $manage_repo }
-  $_service_enable = $ensure ? { 'absent' => false, default => $service_enable }
-  $_service_ensure = $ensure ? { 'absent' => 'stopped', default => $service_ensure }
-  $_zabbix_package_state = $ensure ? { 'absent' => $ensure, default => $zabbix_package_state }
+  $choco_ensure = $ensure ? { 'absent' => 'absent', default => $zabbix_version, }
+  $dir_ensure = $ensure ? { 'absent' => $ensure, default => 'directory', }
+  $file_ensure = $ensure ? { 'absent' => $ensure, default => 'file', }
+  $include_dir_force = $ensure ? { 'absent' => true, default => undef, }
+  $_include_dir_purge = $ensure ? { 'absent' => true, default => $include_dir_purge, }
+  $_manage_repo = $ensure ? { 'absent' => false, default => $manage_repo, }
+  $_service_enable = $ensure ? { 'absent' => false, default => $service_enable, }
+  $_service_ensure = $ensure ? { 'absent' => 'stopped', default => $service_ensure, }
+  $_zabbix_package_state = $ensure ? { 'absent' => $ensure, default => $zabbix_package_state, }
 
   # Find if listenip is set. If not, we can set to specific ip or
   # to network name. If more than 1 interfaces are available, we
@@ -296,7 +297,7 @@ class zabbix::agent (
   if $facts['kernel'] == 'windows' {
     if $manage_choco {
       package { $zabbix_package_agent:
-        ensure   => $zabbix_version,
+        ensure   => $choco_ensure,
         provider => $zabbix_package_provider,
         tag      => 'zabbix',
       }
@@ -323,14 +324,16 @@ class zabbix::agent (
 
   # Ensure that the correct config file is used.
   if $manage_startup_script {
-    zabbix::startup { $servicename:
-      pidfile                   => $pidfile,
-      agent_configfile_path     => $agent_configfile_path,
-      zabbix_user               => $zabbix_user,
-      additional_service_params => $additional_service_params,
-      service_type              => $service_type,
-      service_name              => 'zabbix-agent',
-      require                   => Package[$zabbix_package_agent],
+    if $ensure != 'absent' {
+      zabbix::startup { $servicename:
+        pidfile                   => $pidfile,
+        agent_configfile_path     => $agent_configfile_path,
+        zabbix_user               => $zabbix_user,
+        additional_service_params => $additional_service_params,
+        service_type              => $service_type,
+        service_name              => 'zabbix-agent',
+        require                   => Package[$zabbix_package_agent],
+      }
     }
   }
 
