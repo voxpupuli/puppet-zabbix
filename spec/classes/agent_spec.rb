@@ -548,6 +548,16 @@ describe 'zabbix::agent' do
           )
         end
       end
+
+      context 'when ensure is absent and manage_startup_script is true' do
+        let :params do
+          { ensure: 'absent', manage_startup_script: true }
+        end
+
+        it { is_expected.to compile.with_all_deps }
+        it { is_expected.not_to contain_zabbix__startup(service_name) }
+        it { is_expected.to contain_service(service_name).that_requires("Package[#{package_name}]") }
+      end
     end
   end
 end
