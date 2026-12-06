@@ -24,6 +24,13 @@ class zabbix::repo (
   String[1]                 $zabbix_version                    = $zabbix::params::zabbix_version,
 ) inherits zabbix::params {
   if $manage_repo {
+    # Zabbix 7.2 and newer moved the package repositories under stable/.
+    if versioncmp($zabbix_version, '7.2') >= 0 {
+      $repo_stability = 'stable/'
+    } else {
+      $repo_stability = ''
+    }
+
     case $facts['os']['family'] {
       'RedHat': {
         $majorrelease = $facts['os']['release']['major']
@@ -44,7 +51,7 @@ class zabbix::repo (
         }
 
         $_repo_location = $repo_location ? {
-          undef   => "https://repo.zabbix.com/zabbix/${zabbix_version}/rhel/${majorrelease}/\$basearch/",
+          undef   => "https://repo.zabbix.com/zabbix/${zabbix_version}/${repo_stability}rhel/${majorrelease}/\$basearch/",
           default => $repo_location,
         }
 
@@ -94,7 +101,7 @@ class zabbix::repo (
         }
 
         $_repo_location = $repo_location ? {
-          undef   => "http://repo.zabbix.com/zabbix/${zabbix_version}/${operatingsystem}/",
+          undef   => "http://repo.zabbix.com/zabbix/${zabbix_version}/${repo_stability}${operatingsystem}/",
           default => $repo_location,
         }
 
