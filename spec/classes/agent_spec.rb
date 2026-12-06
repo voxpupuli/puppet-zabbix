@@ -249,7 +249,7 @@ describe 'zabbix::agent' do
         context 'it creates a startup script' do
           if facts[:kernel] == 'Linux'
             case facts[:os]['family']
-            when 'Archlinux', 'Debian', 'Gentoo', 'RedHat'
+            when 'Archlinux', 'Debian', 'Gentoo', 'RedHat', 'Suse'
               it { is_expected.to contain_file("/etc/init.d/#{service_name}").with_ensure('absent') }
               it { is_expected.to contain_file("/etc/systemd/system/#{service_name}.service").with_ensure('file') }
             when 'windows'

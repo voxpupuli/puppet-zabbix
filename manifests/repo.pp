@@ -122,6 +122,35 @@ class zabbix::repo (
         Apt::Source['zabbix'] -> Package<|tag == 'zabbix'|>
         Class['Apt::Update'] -> Package<|tag == 'zabbix'|>
       }
+      'Suse': {
+        $majorrelease = $facts['os']['release']['major']
+        $_repo_location = $repo_location ? {
+          undef   => "https://repo.zabbix.com/zabbix/${zabbix_version}/sles/${majorrelease}/\$basearch/",
+          default => $repo_location,
+        }
+        $_gpgkey_zabbix = $repo_gpg_key_location ? {
+          undef   => 'https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-B5333005',
+          default => "${repo_gpg_key_location}/RPM-GPG-KEY-ZABBIX-B5333005",
+        }
+
+        file { '/etc/zypp/repos.d/zabbix.repo':
+          ensure  => file,
+          owner   => 'root',
+          group   => 'root',
+          mode    => '0644',
+          content => epp('zabbix/repo/zypper.repo.epp', { 'repo_location' => $_repo_location, 'gpgkey' => $_gpgkey_zabbix }),
+        }
+
+        exec { 'zypper_refresh_zabbix':
+          command     => 'zypper --gpg-auto-import-keys refresh zabbix',
+          path        => ['/usr/bin', '/usr/sbin', '/bin', '/sbin'],
+          refreshonly => true,
+          subscribe   => File['/etc/zypp/repos.d/zabbix.repo'],
+        }
+
+        File['/etc/zypp/repos.d/zabbix.repo'] -> Package<|tag == 'zabbix'|>
+        Exec['zypper_refresh_zabbix'] -> Package<|tag == 'zabbix'|>
+      }
       default: {
         fail("Managing a repo on ${facts['os']['family']} is currently not implemented")
       }
