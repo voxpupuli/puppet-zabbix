@@ -132,7 +132,12 @@ describe 'zabbix::agent' do
         when 'RedHat'
           it { is_expected.to contain_class('zabbix::repo').with_zabbix_version(zabbix_version) }
           it { is_expected.to contain_package('zabbix-agent').that_requires('Class[Zabbix::Repo]') }
-          it { is_expected.to contain_yumrepo('zabbix-nonsupported') }
+
+          if facts[:os]['name'] == 'Amazon'
+            it { is_expected.not_to contain_yumrepo('zabbix-nonsupported') }
+          else
+            it { is_expected.to contain_yumrepo('zabbix-nonsupported') }
+          end
           it { is_expected.to contain_yumrepo('zabbix') }
           # rubocop:enable RSpec/RepeatedExample
         end

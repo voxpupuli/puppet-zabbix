@@ -41,7 +41,11 @@ describe 'zabbix::javagateway' do
           it { is_expected.not_to compile }
         when 'RedHat'
           # rubocop:disable RSpec/RepeatedExample
-          it { is_expected.to contain_yumrepo('zabbix-nonsupported') }
+          if facts[:os]['name'] == 'Amazon'
+            it { is_expected.not_to contain_yumrepo('zabbix-nonsupported') }
+          else
+            it { is_expected.to contain_yumrepo('zabbix-nonsupported') }
+          end
           it { is_expected.to contain_yumrepo('zabbix') }
           it { is_expected.to contain_class('Zabbix::Repo') }
         when 'Debian'
