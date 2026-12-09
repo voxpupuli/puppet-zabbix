@@ -47,7 +47,7 @@ Puppet::Type.newtype(:zabbix_template) do
   end
 
   newparam(:delete_missing_applications, boolean: true) do
-    desc 'Delete applications from zabbix which are not in the template.'
+    desc 'Delete applications from zabbix which are not in the template. Inert on Zabbix 7.0+.'
   end
 
   newparam(:delete_missing_drules, boolean: true) do

@@ -5680,7 +5680,7 @@ Default value: `$zabbix::params::zabbix_version`
 
 Data type: `Boolean`
 
-Deletes applications from zabbix that are not in the template when set to true
+Deletes applications from zabbix that are not in the template when true. Inert on Zabbix 7.0+.
 
 Default value: `false`
 
@@ -5925,7 +5925,7 @@ Default value: `$zabbix::params::zabbix_version`
 
 Data type: `Boolean`
 
-Deletes applications from zabbix that are not in the template when set to true
+Deletes applications from zabbix that are not in the template when true. Inert on Zabbix 7.0+.
 
 Default value: `false`
 
@@ -6317,7 +6317,7 @@ The following parameters are available in the `zabbix_template` type.
 
 ##### <a name="-zabbix_template--delete_missing_applications"></a>`delete_missing_applications`
 
-Delete applications from zabbix which are not in the template.
+Delete applications from zabbix which are not in the template. Inert on Zabbix 7.0+.
 
 ##### <a name="-zabbix_template--delete_missing_drules"></a>`delete_missing_drules`
 

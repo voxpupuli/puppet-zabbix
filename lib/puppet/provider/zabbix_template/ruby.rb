@@ -24,8 +24,16 @@ Puppet::Type.type(:zabbix_template).provide(:ruby, parent: Puppet::Provider::Zab
           deleteMissing: (@resource[:delete_missing_graphs].nil? ? false : @resource[:delete_missing_graphs]),
           updateExisting: true,
         },
-        groups: {
+        # `groups` was removed in Zabbix 6.2; the module supports 7.0 only.
+        # new template_groups parameter on Zabbix >= 6.2
+        template_groups: {
           createMissing: true,
+          updateExisting: true,
+        },
+        # new host_groups parameter on Zabbix >= 6.2
+        host_groups: {
+          createMissing: true,
+          updateExisting: true,
         },
         httptests: {
           createMissing: true,
@@ -45,11 +53,7 @@ Puppet::Type.type(:zabbix_template).provide(:ruby, parent: Puppet::Provider::Zab
           createMissing: true,
           updateExisting: true,
         },
-        # screens parameter was removed on Zabbix 5.4
-        ((@resource[:zabbix_version] =~ %r{[45]\.[02]}) ? :screens : nil) => {
-          createMissing: true,
-          updateExisting: true,
-        },
+        # screens parameter was removed on Zabbix 5.4; the module supports 7.0 only.
         templateLinkage: {
           createMissing: true,
         },
@@ -57,8 +61,8 @@ Puppet::Type.type(:zabbix_template).provide(:ruby, parent: Puppet::Provider::Zab
           createMissing: true,
           updateExisting: true,
         },
-        # templateDashboards was renamed to templateScreen on Zabbix >= 5.2
-        ((@resource[:zabbix_version] =~ %r{5\.[24]|6\.0}) ? :templateDashboards : :templateScreens) => {
+        # templateScreen was renamed to templateDashboards on Zabbix >= 5.2
+        templateDashboards: {
           createMissing: true,
           deleteMissing: (@resource[:delete_missing_templatescreens].nil? ? false : @resource[:delete_missing_templatescreens]),
           updateExisting: true,
