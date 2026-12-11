@@ -5,9 +5,8 @@ require 'serverspec_type_zabbixapi'
 
 zabbix_version = ENV.fetch('BEAKER_FACTER_zabbix_version', '7.0')
 
-# Zabbix 7.0 removed the deprecated params 'user' in favor to 'username'
 # Requires zabbix::web, that is unsupported on Arch
-describe 'zabbix_hostgroup type', unless: (zabbix_version >= '7.0' or default[:platform] =~ %r{archlinux}) do
+describe 'zabbix_hostgroup type', unless: (default[:platform] =~ %r{archlinux}) do
   let(:result_hostgroups) do
     zabbixapi('localhost', 'Admin', 'zabbix', 'hostgroup.get', output: 'extend').result
   end
