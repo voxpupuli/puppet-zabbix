@@ -5,10 +5,9 @@ require 'serverspec_type_zabbixapi'
 
 zabbix_version = ENV.fetch('BEAKER_FACTER_zabbix_version', '7.0')
 
-# Zabbix 7.0 removed the deprecated params 'user' in favor to 'username'
 # Requires zabbix::web, that is unsupported on Arch
 # rubocop:disable RSpec/LetBeforeExamples
-describe 'zabbix_proxy type', unless: (zabbix_version >= '7.0' or default[:platform] =~ %r{archlinux}) do
+describe 'zabbix_proxy type', unless: (default[:platform] =~ %r{archlinux}) do
   context "create zabbix_proxy resources with zabbix version #{zabbix_version}" do
     # This will deploy a running Zabbix setup (server, web, db) which we can
     # use for custom type tests
