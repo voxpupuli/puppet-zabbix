@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
+ENCRYPTIONS = {
+  unencrypted: 0b001,
+  psk: 0b010,
+  cert: 0b100,
+}.freeze
+
 Puppet::Type.newtype(:zabbix_host) do
   @doc = 'Manage zabbix hosts'
-
-  encryptions = {
-    unencrypted: 0b001,
-    psk: 0b010,
-    cert: 0b100,
-  }
 
   ensurable do
     desc 'The basic property that the resource should be in.'
@@ -29,7 +29,7 @@ Puppet::Type.newtype(:zabbix_host) do
   def munge_encryption(value)
     case value
     when Array
-      value.uniq.reduce(0b0) { |acc, elem| acc | (encryptions[elem.to_sym].nil? ? 0b0 : encryptions[elem.to_sym]) }
+      value.uniq.reduce(0b0) { |acc, elem| acc | (ENCRYPTIONS[elem.to_sym].nil? ? 0b0 : ENCRYPTIONS[elem.to_sym]) }
     when 1, 'unencrypted', :unencrypted
       1
     when 2, 'psk', :psk
@@ -42,7 +42,7 @@ Puppet::Type.newtype(:zabbix_host) do
   end
 
   validate do
-    raise Puppet::ParseError, _("'tls_psk' and 'tls_psk_identity' are required for 'tls_accept' and/or 'tls_connect' set to PSK") if ((!self[:tls_accept].nil? && munge_encryption(self[:tls_accept]).allbits?(encryptions[:psk])) || (!self[:tls_connect].nil? && munge_encryption(self[:tls_connect]) == 2)) && (self[:tls_psk].nil? || self[:tls_psk_identity].nil?)
+    raise Puppet::ParseError, _("'tls_psk' and 'tls_psk_identity' are required for 'tls_accept' and/or 'tls_connect' set to PSK") if ((!self[:tls_accept].nil? && munge_encryption(self[:tls_accept]).allbits?(ENCRYPTIONS[:psk])) || (!self[:tls_connect].nil? && munge_encryption(self[:tls_connect]) == 2)) && (self[:tls_psk].nil? || self[:tls_psk_identity].nil?)
   end
 
   newparam(:hostname, namevar: true) do
@@ -180,6 +180,9 @@ Puppet::Type.newtype(:zabbix_host) do
 
   newproperty(:tls_psk) do
     desc 'PSK Key.'
+    munge do |value|
+      value.is_a?(Puppet::Pops::Types::PSensitiveType::Sensitive) ? value : Puppet::Pops::Types::PSensitiveType::Sensitive.new(value)
+    end
   end
 
   autorequire(:file) { '/etc/zabbix/api.conf' }
