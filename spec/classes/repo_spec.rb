@@ -144,6 +144,14 @@ describe 'zabbix::repo' do
       }
     end
 
+    context 'with a package tagged zabbix' do
+      let :pre_condition do
+        "package { 'zabbix-test': ensure => present, tag => 'zabbix' }"
+      end
+
+      it { is_expected.to contain_exec('zypper_refresh_zabbix').that_comes_before('Package[zabbix-test]') }
+    end
+
     it { is_expected.to compile.with_all_deps }
     it { is_expected.to contain_file('/etc/zypp/repos.d/zabbix.repo').with_content(%r{https://repo\.zabbix\.com/zabbix/7\.0/sles/15/\$basearch/}) }
     it { is_expected.to contain_file('/etc/zypp/repos.d/zabbix.repo').with_content(%r{gpgkey=https://repo\.zabbix\.com/RPM-GPG-KEY-ZABBIX-B5333005}) }
