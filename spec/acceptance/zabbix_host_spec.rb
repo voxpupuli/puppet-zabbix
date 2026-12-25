@@ -5,10 +5,9 @@ require 'serverspec_type_zabbixapi'
 
 zabbix_version = ENV.fetch('BEAKER_FACTER_zabbix_version', '7.0')
 
-# Zabbix 7.0 removed the deprecated params 'user' in favor to 'username'
 # Requires zabbix::web, that is unsupported on Arch
 # rubocop:disable RSpec/LetBeforeExamples
-describe 'zabbix_host type', unless: (zabbix_version >= '7.0' or default[:platform] =~ %r{archlinux}) do
+describe 'zabbix_host type', unless: (default[:platform] =~ %r{archlinux}) do
   context "create zabbix_host resources with zabbix version #{zabbix_version}" do
     # This will deploy a running Zabbix setup (server, web, db) which we can
     # use for custom type tests
@@ -320,6 +319,42 @@ describe 'zabbix_host type', unless: (zabbix_version >= '7.0' or default[:platfo
 
       it 'has a correct tls_subject configured' do
         expect(test5['tls_subject']).to eq('MyClientCertificate')
+      end
+
+      it_behaves_like 'an idempotent resource' do
+        let(:manifest) do
+          <<-EOS
+          zabbix_host { 'test6.example.com':
+            ipaddress        => '127.0.0.6',
+            use_ip           => true,
+            port             => 10050,
+            groups           => ['Virtual machines'],
+            templates        => #{template},
+            macros           => [],
+            tls_accept       => 'psk',
+            tls_connect      => 'psk',
+            tls_psk_identity => 'MyPSKIdentity',
+            tls_psk          => 'abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789',
+            update_psk       => true,
+          }
+          EOS
+        end
+      end
+
+      context 'test6.example.com' do
+        let(:test6) { result_hosts.select { |h| h['host'] == 'test6.example.com' }.first }
+
+        it 'is created' do
+          expect(test6['host']).to eq('test6.example.com')
+        end
+
+        it 'has tls_connect set to psk (2)' do
+          expect(test6['tls_connect']).to eq('2')
+        end
+
+        it 'has tls_accept set to psk (2)' do
+          expect(test6['tls_accept']).to eq('2')
+        end
       end
     end
   end

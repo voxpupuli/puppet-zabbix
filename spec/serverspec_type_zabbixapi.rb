@@ -32,7 +32,7 @@ module Serverspec::Type
         jsonrpc: '2.0',
         method: 'user.login',
         params: {
-          user: @user,
+          username: @user,
           password: @pass,
         },
         auth: nil,
