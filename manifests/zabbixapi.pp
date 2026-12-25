@@ -6,15 +6,11 @@ class zabbix::zabbixapi (
   $zabbix_version = $zabbix::params::zabbix_version,
   $puppetgem = $zabbix::params::puppetgem,
 ) inherits zabbix::params {
-  # Determine correct zabbixapi version.
-  case $zabbix_version {
-    /^7\.0/: {
-      $zabbixapi_version = '7.0.0-beta2'
-    }
-    default: {
-      fail("Zabbix ${zabbix_version} is not supported!")
-    }
+  # The providers connect with ignore_version, so one gem version works for 7.0 and later.
+  if versioncmp($zabbix_version, '7.0') < 0 {
+    fail("Zabbix ${zabbix_version} is not supported!")
   }
+  $zabbixapi_version = '7.0.0-beta2'
 
   $compile_packages = $facts['os']['family'] ? {
     'RedHat' => ['make', 'gcc-c++', 'rubygems', 'ruby'],
