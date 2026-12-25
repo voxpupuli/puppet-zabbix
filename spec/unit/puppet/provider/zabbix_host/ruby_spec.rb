@@ -21,14 +21,14 @@ describe Puppet::Type.type(:zabbix_host).provider(:ruby) do
     end
   end
 
-  %i[create exists? destroy get_groupids get_templateids ipaddress use_ip port groups templates macros proxy].each do |method|
+  %i[create exists? destroy get_groupids get_templateids ipaddress use_ip port groups templates macros tags proxy].each do |method|
     it "responds to the instance method #{method}" do
       expect(described_class.new).to respond_to(method)
     end
   end
 
   describe '.instances' do
-    let(:zbx) { instance_double(ZabbixApi, proxies: instance_double(ZabbixApi::Proxies, all: {}), query: [api_host]) }
+    let(:zbx) { instance_double(ZabbixApi, proxies: instance_double(ZabbixApi::Proxies, all: {})) }
     let(:api_host) do
       {
         'hostid' => '10084',
@@ -42,10 +42,12 @@ describe Puppet::Type.type(:zabbix_host).provider(:ruby) do
         'groups' => [{ 'name' => 'Linux servers' }],
         'parentTemplates' => [{ 'host' => 'Linux by Zabbix agent' }],
         'macros' => [],
+        'tags' => [{ 'tag' => 'env', 'value' => 'prod' }],
       }
     end
 
     before do
+      allow(zbx).to receive(:query).with(hash_including(params: hash_including(selectTags: %w[tag value]))).and_return([api_host])
       allow(described_class).to receive(:zbx).and_return(zbx)
     end
 
@@ -75,6 +77,24 @@ describe Puppet::Type.type(:zabbix_host).provider(:ruby) do
         expect(host.groups).to eq(['Linux servers'])
         expect(host.use_ip).to be(false)
       end
+
+      it 'returns the host tags' do
+        expect(described_class.instances.first.tags).to eq([{ 'tag' => 'env', 'value' => 'prod' }])
+      end
+    end
+  end
+
+  describe '#tags=' do
+    let(:zbx) { instance_double(ZabbixApi, query: true) }
+
+    before do
+      allow(provider).to receive(:zbx).and_return(zbx)
+      provider.instance_variable_set(:@property_hash, id: 10_084)
+    end
+
+    it 'replaces the host tags' do
+      expect(zbx).to receive(:query).with(method: 'host.update', params: { hostid: 10_084, tags: [{ 'tag' => 'env', 'value' => 'prod' }] })
+      provider.tags = [{ 'tag' => 'env', 'value' => 'prod' }]
     end
   end
 end

@@ -26,6 +26,7 @@ describe Puppet::Type.type(:zabbix_host) do
       proxy
       templates
       macros
+      tags
       use_ip
     ].each do |param|
       it "has a #{param} property" do
@@ -130,6 +131,26 @@ describe Puppet::Type.type(:zabbix_host) do
 
       it 'ignores order of array' do
         expect(object.property(:macros).insync?([{ 'macro1' => 'value1' }, { 'macro2' => 'value2' }])).to be true
+      end
+    end
+
+    describe 'tags' do
+      let(:object) { described_class.new(name: 'nobody', tags: [{ 'tag' => 'role', 'value' => 'web' }, { 'tag' => 'env' }]) }
+
+      it 'defaults value to an empty string' do
+        expect(object[:tags]).to eq([{ 'tag' => 'role', 'value' => 'web' }, { 'tag' => 'env', 'value' => '' }])
+      end
+
+      it 'ignores order of array' do
+        expect(object.property(:tags).insync?([{ 'tag' => 'env', 'value' => '' }, { 'tag' => 'role', 'value' => 'web' }])).to be true
+      end
+
+      it 'detects changed values' do
+        expect(object.property(:tags).insync?([{ 'tag' => 'env', 'value' => '' }, { 'tag' => 'role', 'value' => 'db' }])).to be false
+      end
+
+      it 'rejects tags without a tag key' do
+        expect { described_class.new(name: 'nobody', tags: [{ 'value' => 'web' }]) }.to raise_error(Puppet::Error, %r{tags must be hashes with a tag key})
       end
     end
 

@@ -7,6 +7,7 @@
 # @param group_create Whether to create hostgroup if missing.
 # @param templates List of templates which should be attached to this host.
 # @param macros Array of hashes (macros) which should be attached to this host.
+# @param tags Array of hashes (tags) which should be attached to this host.
 # @param proxy Whether it is monitored by an proxy or not.
 # @param interfacetype Internally used identifier for the host interface.
 # @param interfacedetails Hash with interface details for SNMP when interface type is 2.
@@ -23,6 +24,7 @@ class zabbix::resources::agent (
   $group_create                       = undef,
   $templates                          = undef,
   $macros                             = undef,
+  Optional[Zabbix::Tags] $tags        = undef,
   $proxy                              = undef,
   $interfacetype                      = 1,
   Variant[Array, Hash] $interfacedetails = [],
@@ -39,6 +41,7 @@ class zabbix::resources::agent (
     group_create     => $group_create,
     templates        => $templates,
     macros           => $macros,
+    tags             => $tags,
     proxy            => $proxy,
     interfacetype    => $interfacetype,
     interfacedetails => $interfacedetails,

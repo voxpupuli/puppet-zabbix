@@ -53,6 +53,7 @@
 * [`Zabbix::Databases`](#Zabbix--Databases): Type for supported databases by the zabbix module
 * [`Zabbix::Historyics`](#Zabbix--Historyics): Type for size values in bytes (also allows k/K and m/M as appendix)
 * [`Zabbix::Proxy::Listenip`](#Zabbix--Proxy--Listenip): Type for zabbix::proxy ListenIP which can be an IP, an array or comma delimited list of IPs, or a network interface name
+* [`Zabbix::Tags`](#Zabbix--Tags): Type for Zabbix host tags
 
 ## Classes
 
@@ -1429,6 +1430,7 @@ The following parameters are available in the `zabbix::agent` class:
 * [`zbx_group_create`](#-zabbix--agent--zbx_group_create)
 * [`zbx_templates`](#-zabbix--agent--zbx_templates)
 * [`zbx_macros`](#-zabbix--agent--zbx_macros)
+* [`zbx_tags`](#-zabbix--agent--zbx_tags)
 * [`zbx_interface_type`](#-zabbix--agent--zbx_interface_type)
 * [`zbx_interface_details`](#-zabbix--agent--zbx_interface_details)
 * [`agent_configfile_path`](#-zabbix--agent--agent_configfile_path)
@@ -1636,6 +1638,14 @@ Data type: `Array[Hash]`
 List of macros which will be added when host is configured.
 
 Default value: `[]`
+
+##### <a name="-zabbix--agent--zbx_tags"></a>`zbx_tags`
+
+Data type: `Optional[Zabbix::Tags]`
+
+List of tags which will be set when host is configured. Existing tags are left alone when undef.
+
+Default value: `undef`
 
 ##### <a name="-zabbix--agent--zbx_interface_type"></a>`zbx_interface_type`
 
@@ -3728,6 +3738,7 @@ The following parameters are available in the `zabbix::resources::agent` class:
 * [`group_create`](#-zabbix--resources--agent--group_create)
 * [`templates`](#-zabbix--resources--agent--templates)
 * [`macros`](#-zabbix--resources--agent--macros)
+* [`tags`](#-zabbix--resources--agent--tags)
 * [`proxy`](#-zabbix--resources--agent--proxy)
 * [`interfacetype`](#-zabbix--resources--agent--interfacetype)
 * [`interfacedetails`](#-zabbix--resources--agent--interfacedetails)
@@ -3797,6 +3808,14 @@ Default value: `undef`
 Data type: `Any`
 
 Array of hashes (macros) which should be attached to this host.
+
+Default value: `undef`
+
+##### <a name="-zabbix--resources--agent--tags"></a>`tags`
+
+Data type: `Optional[Zabbix::Tags]`
+
+Array of hashes (tags) which should be attached to this host.
 
 Default value: `undef`
 
@@ -6230,6 +6249,10 @@ The port that the zabbix agent is listening on.
 
 Whether it is monitored by an proxy or not.
 
+##### `tags`
+
+Array of hashes (tags) with the keys tag and value which should be set on this host.
+
 ##### `templates`
 
 List of templates which should be loaded for this host.
@@ -6512,3 +6535,9 @@ Only the format of comma delimited lists and interface names is checked here.
 zabbix::proxy validates each IP in the list and fails if the interface has no IP.
 
 Alias of `Variant[Stdlib::IP::Address::Nosubnet, Array[Stdlib::IP::Address::Nosubnet, 1], Pattern[/\A[0-9a-fA-F:.]+(,[0-9a-fA-F:.]+)+\z/], Pattern[/\A\w[\w.:-]*\z/]]`
+
+### <a name="Zabbix--Tags"></a>`Zabbix::Tags`
+
+Type for Zabbix host tags
+
+Alias of `Array[Struct[{ tag => String[1], Optional[value] => String }]]`
