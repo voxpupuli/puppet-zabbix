@@ -10,6 +10,7 @@
 #   The module writes a configuration file for agent 2 when the name is
 #   `zabbix-agent2` or starts with `Zabbix Agent 2`.
 # @param manage_firewall When true, it will create iptables rules.
+# @param firewall_chain The iptables chain to add the firewall rules to.
 # @param manage_repo When true, it will create repository for installing the agent.
 # @param manage_choco
 #   When true on windows, it will use chocolatey to install the agent.
@@ -164,6 +165,7 @@ class zabbix::agent (
   Optional[Stdlib::Windowspath] $zabbix_package_source = undef,
   Boolean $manage_choco                                = $zabbix::params::manage_choco,
   Boolean $manage_firewall                             = $zabbix::params::manage_firewall,
+  String[1] $firewall_chain                            = 'INPUT',
   Boolean $manage_repo                                 = $zabbix::params::manage_repo,
   Boolean $manage_resources                            = $zabbix::params::manage_resources,
   $monitored_by_proxy                                  = $zabbix::params::monitored_by_proxy,
@@ -408,6 +410,7 @@ class zabbix::agent (
     $servers = split($server, ',')
     $servers.each |$_server| {
       firewall { "150 zabbix-agent from ${_server}":
+        chain  => $firewall_chain,
         dport  => $listenport,
         proto  => 'tcp',
         jump   => 'accept',
