@@ -2637,6 +2637,10 @@ The following parameters are available in the `zabbix::proxy` class:
 * [`proxyconfigfrequency`](#-zabbix--proxy--proxyconfigfrequency)
 * [`datasenderfrequency`](#-zabbix--proxy--datasenderfrequency)
 * [`startpollers`](#-zabbix--proxy--startpollers)
+* [`startagentpollers`](#-zabbix--proxy--startagentpollers)
+* [`starthttpagentpollers`](#-zabbix--proxy--starthttpagentpollers)
+* [`startsnmppollers`](#-zabbix--proxy--startsnmppollers)
+* [`maxconcurrentchecksperpoller`](#-zabbix--proxy--maxconcurrentchecksperpoller)
 * [`startpreprocessors`](#-zabbix--proxy--startpreprocessors)
 * [`startipmipollers`](#-zabbix--proxy--startipmipollers)
 * [`startodbcpollers`](#-zabbix--proxy--startodbcpollers)
@@ -3094,6 +3098,38 @@ Data type: `Any`
 Number of pre-forked instances of pollers.
 
 Default value: `$zabbix::params::proxy_startpollers`
+
+##### <a name="-zabbix--proxy--startagentpollers"></a>`startagentpollers`
+
+Data type: `Integer[0, 1000]`
+
+Number of pre-forked instances of asynchronous Zabbix agent pollers. Also see MaxConcurrentChecksPerPoller.
+
+Default value: `$zabbix::params::proxy_startagentpollers`
+
+##### <a name="-zabbix--proxy--starthttpagentpollers"></a>`starthttpagentpollers`
+
+Data type: `Integer[0, 1000]`
+
+Number of pre-forked instances of asynchronous HTTP agent pollers. Also see MaxConcurrentChecksPerPoller.
+
+Default value: `$zabbix::params::proxy_starthttpagentpollers`
+
+##### <a name="-zabbix--proxy--startsnmppollers"></a>`startsnmppollers`
+
+Data type: `Integer[0, 1000]`
+
+Number of pre-forked instances of asynchronous SNMP pollers. Also see MaxConcurrentChecksPerPoller.
+
+Default value: `$zabbix::params::proxy_startsnmppollers`
+
+##### <a name="-zabbix--proxy--maxconcurrentchecksperpoller"></a>`maxconcurrentchecksperpoller`
+
+Data type: `Integer[1, 1000]`
+
+Maximum number of asynchronous checks that can be executed at once by each HTTP agent poller or agent poller.
+
+Default value: `$zabbix::params::proxy_maxconcurrentchecksperpoller`
 
 ##### <a name="-zabbix--proxy--startpreprocessors"></a>`startpreprocessors`
 

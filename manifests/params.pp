@@ -429,6 +429,10 @@ class zabbix::params {
   $proxy_startpingers                       = '1'
   $proxy_startodbcpollers                   = 1
   $proxy_startpollers                       = '5'
+  $proxy_startagentpollers                  = 1
+  $proxy_starthttpagentpollers              = 1
+  $proxy_startsnmppollers                   = 1
+  $proxy_maxconcurrentchecksperpoller       = 1000
   $proxy_startpollersunreachable            = '1'
   $proxy_startpreprocessors                 = 3
   $proxy_starttrappers                      = '5'
