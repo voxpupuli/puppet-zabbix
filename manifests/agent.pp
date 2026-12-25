@@ -1,7 +1,7 @@
 # @summary This will install and configure the zabbix-agent deamon
 # @param ensure Ensure that the agent is either present or absent
 # @param zabbix_version This is the zabbix version.
-# @param zabbix_package_state The state of the package that needs to be installed: present or latest.
+# @param zabbix_package_state The state of the package that needs to be installed: present, latest or a specific version.
 # @param zabbix_package_agent The name of the agent package that we manage
 # @param manage_firewall When true, it will create iptables rules.
 # @param manage_repo When true, it will create repository for installing the agent.
@@ -235,7 +235,6 @@ class zabbix::agent (
   $agent2 = $zabbix_package_agent == 'zabbix-agent2'
 
   # Set up overrides if the ensure parameter is set to 'absent'
-  $choco_ensure = $ensure ? { 'absent' => 'absent', default => $zabbix_version, }
   $dir_ensure = $ensure ? { 'absent' => $ensure, default => 'directory', }
   $file_ensure = $ensure ? { 'absent' => $ensure, default => 'file', }
   $include_dir_force = $ensure ? { 'absent' => true, default => undef, }
@@ -297,7 +296,7 @@ class zabbix::agent (
   if $facts['kernel'] == 'windows' {
     if $manage_choco {
       package { $zabbix_package_agent:
-        ensure   => $choco_ensure,
+        ensure   => $_zabbix_package_state,
         provider => $zabbix_package_provider,
         tag      => 'zabbix',
       }
