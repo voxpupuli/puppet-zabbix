@@ -444,6 +444,7 @@ class zabbix (
     startsnmppollers             => $startsnmppollers,
     maxconcurrentchecksperpoller => $maxconcurrentchecksperpoller,
     startipmipollers             => $startipmipollers,
+    startodbcpollers             => $startodbcpollers,
     startpollersunreachable      => $startpollersunreachable,
     startpreprocessors           => $startpreprocessors,
     starttrappers                => $starttrappers,
