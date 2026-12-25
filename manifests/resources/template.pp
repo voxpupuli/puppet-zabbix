@@ -3,7 +3,7 @@
 # @param template_name The name of template.
 # @param template_source Template source file.
 # @param zabbix_version Zabbix version that the template will be installed on.
-# @param delete_missing_applications Deletes applications from zabbix that are not in the template when set to true
+# @param delete_missing_applications Deletes applications from zabbix that are not in the template when true. Inert on Zabbix 7.0+.
 # @param delete_missing_drules Deletes discovery rules from zabbix that are not in the template when set to true
 # @param delete_missing_graphs Deletes graphs from zabbix that are not in the template when set to true
 # @param delete_missing_httptests Deletes web-scenarios from zabbix that are not in the template when set to true

@@ -2,7 +2,7 @@
 # @param templ_name The name of the template. This name will be found in the Web interface
 # @param templ_source The location of the XML file wich needs to be imported.
 # @param zabbix_version The Zabbix version on which the template will be installed on.
-# @param delete_missing_applications Deletes applications from zabbix that are not in the template when set to true
+# @param delete_missing_applications Deletes applications from zabbix that are not in the template when true. Inert on Zabbix 7.0+.
 # @param delete_missing_drules Deletes discovery rules from zabbix that are not in the template when set to true
 # @param delete_missing_graphs Deletes graphs from zabbix that are not in the template when set to true
 # @param delete_missing_httptests Deletes web-scenarios from zabbix that are not in the template when set to true
