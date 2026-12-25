@@ -192,7 +192,7 @@ class zabbix::params {
   $saml_settings                            = {}
 
   # Zabbix-server
-  $server_alertscriptspath                  = '/etc/zabbix/alertscripts'
+  $server_alertscriptspath                  = '/usr/lib/zabbix/alertscripts'
   $server_allowroot                         = '0'
   $server_cachesize                         = '32M'
   $server_cacheupdatefrequency              = '60'

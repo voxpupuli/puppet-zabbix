@@ -22,6 +22,7 @@ describe 'zabbix::server' do
         it { is_expected.to contain_class('zabbix::params') }
         it { is_expected.to contain_service('zabbix-server').with_ensure('running') }
         it { is_expected.not_to contain_zabbix__startup('zabbix-server') }
+        it { is_expected.to contain_file('/etc/zabbix/zabbix_server.conf').with_content %r{^AlertScriptsPath=/usr/lib/zabbix/alertscripts$} }
 
         it { is_expected.to contain_apt__source('zabbix') } if facts[:os]['family'] == 'Debian'
       end
