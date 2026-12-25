@@ -432,6 +432,7 @@ class zabbix (
     smsdevices                => $smsdevices,
     startpollers              => $startpollers,
     startipmipollers          => $startipmipollers,
+    startodbcpollers          => $startodbcpollers,
     startpollersunreachable   => $startpollersunreachable,
     startpreprocessors        => $startpreprocessors,
     starttrappers             => $starttrappers,
