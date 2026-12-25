@@ -9,6 +9,7 @@
 # @param unsupported_repo_location
 #   A custom repo location for unsupported content (e.g. your own mirror)
 #   Currently only supported under RedHat based systems.
+#   Ignored on Amazon Linux, which has no non-supported repository.
 # @param unsupported_repo_gpg_key_location
 #   A custom repo GPG key location (e.g. an airlocked copy of the gpg key)
 # @author Werner Dijkerman <ikben@werner-dijkerman.nl>
@@ -31,21 +32,19 @@ class zabbix::repo (
           undef   => 'https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-B5333005',
           default => "${repo_gpg_key_location}/RPM-GPG-KEY-ZABBIX-B5333005",
         }
-        if versioncmp(fact('os.release.major'), '9') >= 0 {
-          $_gpgkey_nonsupported = $unsupported_repo_gpg_key_location ? {
-            undef   => 'https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-08EFA7DD',
-            default => "${unsupported_repo_gpg_key_location}/RPM-GPG-KEY-ZABBIX-08EFA7DD",
+
+        # Amazon Linux is part of the RedHat osfamily, but Zabbix publishes a
+        # separate repository for it and has no non-supported repository.
+        if $facts['os']['name'] == 'Amazon' {
+          $_repo_location = $repo_location ? {
+            undef   => "https://repo.zabbix.com/zabbix/${zabbix_version}/amazonlinux/${majorrelease}/\$basearch/",
+            default => $repo_location,
           }
         } else {
-          $_gpgkey_nonsupported = $unsupported_repo_gpg_key_location ? {
-            undef   => 'https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-79EA5ED4',
-            default => "${unsupported_repo_gpg_key_location}/RPM-GPG-KEY-ZABBIX-79EA5ED4",
+          $_repo_location = $repo_location ? {
+            undef   => "https://repo.zabbix.com/zabbix/${zabbix_version}/rhel/${majorrelease}/\$basearch/",
+            default => $repo_location,
           }
-        }
-
-        $_repo_location = $repo_location ? {
-          undef   => "https://repo.zabbix.com/zabbix/${zabbix_version}/rhel/${majorrelease}/\$basearch/",
-          default => $repo_location,
         }
 
         yumrepo { 'zabbix':
@@ -57,18 +56,32 @@ class zabbix::repo (
           priority => '1',
         }
 
-        $_unsupported_repo_location = $unsupported_repo_location ? {
-          undef   => "https://repo.zabbix.com/non-supported/rhel/${majorrelease}/\$basearch/",
-          default => $unsupported_repo_location,
-        }
+        unless $facts['os']['name'] == 'Amazon' {
+          if versioncmp(fact('os.release.major'), '9') >= 0 {
+            $_gpgkey_nonsupported = $unsupported_repo_gpg_key_location ? {
+              undef   => 'https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-08EFA7DD',
+              default => "${unsupported_repo_gpg_key_location}/RPM-GPG-KEY-ZABBIX-08EFA7DD",
+            }
+          } else {
+            $_gpgkey_nonsupported = $unsupported_repo_gpg_key_location ? {
+              undef   => 'https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-79EA5ED4',
+              default => "${unsupported_repo_gpg_key_location}/RPM-GPG-KEY-ZABBIX-79EA5ED4",
+            }
+          }
 
-        yumrepo { 'zabbix-nonsupported':
-          name     => "Zabbix_nonsupported_${majorrelease}_${facts['os']['architecture']}",
-          descr    => "Zabbix_nonsupported_${majorrelease}_${facts['os']['architecture']}",
-          baseurl  => $_unsupported_repo_location,
-          gpgcheck => '1',
-          gpgkey   => $_gpgkey_nonsupported,
-          priority => '1',
+          $_unsupported_repo_location = $unsupported_repo_location ? {
+            undef   => "https://repo.zabbix.com/non-supported/rhel/${majorrelease}/\$basearch/",
+            default => $unsupported_repo_location,
+          }
+
+          yumrepo { 'zabbix-nonsupported':
+            name     => "Zabbix_nonsupported_${majorrelease}_${facts['os']['architecture']}",
+            descr    => "Zabbix_nonsupported_${majorrelease}_${facts['os']['architecture']}",
+            baseurl  => $_unsupported_repo_location,
+            gpgcheck => '1',
+            gpgkey   => $_gpgkey_nonsupported,
+            priority => '1',
+          }
         }
       }
       'Debian': {

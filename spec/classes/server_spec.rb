@@ -44,7 +44,11 @@ describe 'zabbix::server' do
         end
 
         describe 'with defaults' do
-          it { is_expected.to contain_yumrepo('zabbix-nonsupported') }
+          if facts[:os]['name'] == 'Amazon'
+            it { is_expected.not_to contain_yumrepo('zabbix-nonsupported') }
+          else
+            it { is_expected.to contain_yumrepo('zabbix-nonsupported') }
+          end
           it { is_expected.to contain_yumrepo('zabbix') }
         end
       end
