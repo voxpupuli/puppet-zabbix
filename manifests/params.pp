@@ -410,7 +410,6 @@ class zabbix::params {
   $proxy_offlinebuffer                      = '1'
   $proxy_pidfile                            = '/var/run/zabbix/zabbix_proxy.pid'
   $proxy_service_name                       = 'zabbix-proxy'
-  $proxy_snmptrapper                        = '0'
   $proxy_snmptrapperfile                    = '/tmp/zabbix_traps.tmp'
   $proxy_sourceip                           = undef
   $proxy_sshkeylocation                     = undef
@@ -431,6 +430,7 @@ class zabbix::params {
   $proxy_maxconcurrentchecksperpoller       = 1000
   $proxy_startpollersunreachable            = '1'
   $proxy_startpreprocessors                 = 3
+  $proxy_startsnmptrapper                   = '0'
   $proxy_starttrappers                      = '5'
   $proxy_startvmwarecollectors              = '0'
   $proxy_statsallowedip                     = undef

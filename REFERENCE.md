@@ -2724,6 +2724,7 @@ The following parameters are available in the `zabbix::proxy` class:
 * [`vaulttoken`](#-zabbix--proxy--vaulttoken)
 * [`vaulturl`](#-zabbix--proxy--vaulturl)
 * [`snmptrapperfile`](#-zabbix--proxy--snmptrapperfile)
+* [`startsnmptrapper`](#-zabbix--proxy--startsnmptrapper)
 * [`snmptrapper`](#-zabbix--proxy--snmptrapper)
 * [`listenip`](#-zabbix--proxy--listenip)
 * [`housekeepingfrequency`](#-zabbix--proxy--housekeepingfrequency)
@@ -3364,13 +3365,21 @@ Temporary file used for passing data from snmp trap daemon to the server.
 
 Default value: `$zabbix::params::proxy_snmptrapperfile`
 
-##### <a name="-zabbix--proxy--snmptrapper"></a>`snmptrapper`
+##### <a name="-zabbix--proxy--startsnmptrapper"></a>`startsnmptrapper`
 
-Data type: `Any`
+Data type: `Variant[Enum['0', '1'], Integer[0, 1]]`
 
 If 1, snmp trapper process is started.
 
-Default value: `$zabbix::params::proxy_snmptrapper`
+Default value: `$zabbix::params::proxy_startsnmptrapper`
+
+##### <a name="-zabbix--proxy--snmptrapper"></a>`snmptrapper`
+
+Data type: `Optional[Variant[Enum['0', '1'], Integer[0, 1]]]`
+
+Deprecated, use startsnmptrapper. Takes precedence over startsnmptrapper when set.
+
+Default value: `undef`
 
 ##### <a name="-zabbix--proxy--listenip"></a>`listenip`
 

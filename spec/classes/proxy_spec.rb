@@ -382,7 +382,7 @@ describe 'zabbix::proxy' do
             mode: '0',
             offlinebuffer: '1',
             pidfile: '/var/run/zabbix/proxy_server.pid',
-            snmptrapper: '0',
+            startsnmptrapper: '0',
             snmptrapperfile: '/tmp/zabbix_traps.tmp',
             sshkeylocation: '/home/zabbix/.ssh/',
             sslcertlocation_dir: '/usr/lib/zabbix/ssl/certs',
@@ -553,6 +553,28 @@ describe 'zabbix::proxy' do
 
             it { is_expected.to compile.and_raise_error(%r{parameter '#{param}'}) }
           end
+        end
+      end
+
+      context 'with zabbix_proxy.conf and startsnmptrapper' do
+        context 'with defaults' do
+          it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^StartSNMPTrapper=0$} }
+        end
+
+        context 'when startsnmptrapper is 1' do
+          let :params do
+            { startsnmptrapper: 1 }
+          end
+
+          it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^StartSNMPTrapper=1$} }
+        end
+
+        context 'when deprecated snmptrapper is 1' do
+          let :params do
+            { snmptrapper: '1' }
+          end
+
+          it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^StartSNMPTrapper=1$} }
         end
       end
 
