@@ -17,7 +17,7 @@ ExecStart=/usr/sbin/zabbix_server <%= @additional_service_params %> -c <%= @serv
 ExecReload=/usr/sbin/zabbix_server -R config_cache_reload
 <% if @pidfile %>PIDFile=<%= @pidfile %><% end %>
 Restart=on-abnormal
-PrivateTmp=yes
+PrivateTmp=<%= @private_tmp ? 'yes' : 'no' %>
 ProtectSystem=full
 ProtectHome=yes
 <% if @zabbix_user %>User=<%= @zabbix_user %><% end %>

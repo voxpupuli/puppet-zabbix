@@ -148,6 +148,9 @@
 # @param additional_service_params Additional parameters to pass to the service.
 # @param zabbix_user User the zabbix service will run as.
 # @param manage_startup_script If the init script should be managed by this module. Attention: This might cause problems with some config options of this module (e.g server_configfile_path)
+# @param private_tmp
+#   Whether to set PrivateTmp in the managed systemd unit. Disable it to let the server read files in /tmp, e.g. the SNMP trapper file.
+#   Only used when manage_startup_script is true.
 # @param socketdir
 # @param hanodename Node name identifier in HA setup
 # @param nodeaddress Connection details to the HA node, used to check if zabbix-web can talk to zabbix server
@@ -291,6 +294,7 @@ class zabbix::server (
   String $additional_service_params                                           = $zabbix::params::additional_service_params,
   Optional[String[1]] $zabbix_user                                            = $zabbix::params::server_zabbix_user,
   Boolean $manage_startup_script                                              = $zabbix::params::manage_startup_script,
+  Boolean $private_tmp                                                        = true,
   Optional[Stdlib::Absolutepath] $socketdir                                   = $zabbix::params::server_socketdir,
   Optional[Stdlib::HTTPUrl] $webserviceurl                                    = undef,
   Optional[String[1]] $hanodename                                             = $zabbix::params::server_hanodename,
@@ -382,6 +386,7 @@ class zabbix::server (
       zabbix_user               => $zabbix_user,
       additional_service_params => $additional_service_params,
       manage_database           => $manage_database,
+      private_tmp               => $private_tmp,
       service_name              => 'zabbix-server',
       require                   => Package["zabbix-server-${db}"],
     }

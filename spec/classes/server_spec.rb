@@ -187,8 +187,16 @@ describe 'zabbix::server' do
           end
         end
 
-        it { is_expected.to contain_zabbix__startup('zabbix-server') }
+        it { is_expected.to contain_zabbix__startup('zabbix-server').with_private_tmp(true) }
         it { is_expected.to contain_service('zabbix-server').that_subscribes_to(['File[/etc/zabbix/zabbix_server.conf]', 'Zabbix::Startup[zabbix-server]']) }
+
+        context 'with private_tmp false' do
+          let :params do
+            super().merge(private_tmp: false)
+          end
+
+          it { is_expected.to contain_zabbix__startup('zabbix-server').with_private_tmp(false) }
+        end
       end
 
       # If manage_service is true (default), it should create a service

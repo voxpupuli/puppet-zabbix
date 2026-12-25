@@ -4263,6 +4263,7 @@ The following parameters are available in the `zabbix::server` class:
 * [`additional_service_params`](#-zabbix--server--additional_service_params)
 * [`zabbix_user`](#-zabbix--server--zabbix_user)
 * [`manage_startup_script`](#-zabbix--server--manage_startup_script)
+* [`private_tmp`](#-zabbix--server--private_tmp)
 * [`socketdir`](#-zabbix--server--socketdir)
 * [`hanodename`](#-zabbix--server--hanodename)
 * [`nodeaddress`](#-zabbix--server--nodeaddress)
@@ -5208,6 +5209,15 @@ If the init script should be managed by this module. Attention: This might cause
 
 Default value: `$zabbix::params::manage_startup_script`
 
+##### <a name="-zabbix--server--private_tmp"></a>`private_tmp`
+
+Data type: `Boolean`
+
+Whether to set PrivateTmp in the managed systemd unit. Disable it to let the server read files in /tmp, e.g. the SNMP trapper file.
+Only used when manage_startup_script is true.
+
+Default value: `true`
+
 ##### <a name="-zabbix--server--socketdir"></a>`socketdir`
 
 Data type: `Optional[Stdlib::Absolutepath]`
@@ -6013,6 +6023,7 @@ The following parameters are available in the `zabbix::startup` defined type:
 * [`additional_service_params`](#-zabbix--startup--additional_service_params)
 * [`service_type`](#-zabbix--startup--service_type)
 * [`manage_database`](#-zabbix--startup--manage_database)
+* [`private_tmp`](#-zabbix--startup--private_tmp)
 * [`service_name`](#-zabbix--startup--service_name)
 * [`agent2`](#-zabbix--startup--agent2)
 
@@ -6081,6 +6092,14 @@ Data type: `Optional[Boolean]`
 When true, it will configure the database and execute the sql scripts.
 
 Default value: `undef`
+
+##### <a name="-zabbix--startup--private_tmp"></a>`private_tmp`
+
+Data type: `Boolean`
+
+Whether to set PrivateTmp in the systemd unit. Only used for the server.
+
+Default value: `true`
 
 ##### <a name="-zabbix--startup--service_name"></a>`service_name`
 
