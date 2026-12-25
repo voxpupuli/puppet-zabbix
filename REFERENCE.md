@@ -5392,6 +5392,8 @@ Default value: `$zabbix::params::server_database_port`
 Data type: `Any`
 
 The fqdn name of the host running the zabbix-server. When single node: localhost
+When not localhost, it is written as $ZBX_SERVER. Keep localhost for HA clusters,
+so the frontend finds the active node from the database.
 
 Default value: `$zabbix::params::zabbix_server`
 
@@ -5410,6 +5412,7 @@ Default value: `$zabbix::params::zabbix_server`
 Data type: `Any`
 
 The port on which the zabbix-server is listening. Default: 10051
+Only written as $ZBX_SERVER_PORT when zabbix_server is not localhost.
 
 Default value: `$zabbix::params::server_listenport`
 

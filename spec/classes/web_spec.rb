@@ -196,6 +196,20 @@ describe 'zabbix::web' do
         it { is_expected.to contain_file('/etc/zabbix/web/zabbix.conf.php').with_content(%r{^\$DB\['USER'\]     = 'zabbix-server'}) }
         it { is_expected.to contain_file('/etc/zabbix/web/zabbix.conf.php').with_content(%r{^\$DB\['PASSWORD'\] = 'zabbix-server'}) }
         it { is_expected.to contain_file('/etc/zabbix/web/zabbix.conf.php').with_content(%r{^\$ZBX_SERVER_NAME = 'localhost'}) }
+        it { is_expected.to contain_file('/etc/zabbix/web/zabbix.conf.php').without_content(%r{^\$ZBX_SERVER }) }
+        it { is_expected.to contain_file('/etc/zabbix/web/zabbix.conf.php').without_content(%r{^\$ZBX_SERVER_PORT}) }
+      end
+
+      context 'with a remote zabbix_server' do
+        let :params do
+          super().merge(
+            zabbix_server: 'zabbix.example.com',
+            zabbix_listenport: '10052',
+          )
+        end
+
+        it { is_expected.to contain_file('/etc/zabbix/web/zabbix.conf.php').with_content(%r{^\$ZBX_SERVER      = 'zabbix.example.com';$}) }
+        it { is_expected.to contain_file('/etc/zabbix/web/zabbix.conf.php').with_content(%r{^\$ZBX_SERVER_PORT = '10052';$}) }
       end
 
       describe 'with LDAP settings defined' do
