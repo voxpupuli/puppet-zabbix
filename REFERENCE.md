@@ -1525,7 +1525,12 @@ Default value: `$zabbix::params::zabbix_package_state`
 
 Data type: `Any`
 
-The name of the agent package that we manage
+The name of the agent package that we manage.
+When the agent is installed from an MSI file on Windows, this has to be the
+display name of the package, e.g. `Zabbix Agent (64-bit)` or
+`Zabbix Agent 2 (64-bit)`.
+The module writes a configuration file for agent 2 when the name is
+`zabbix-agent2` or starts with `Zabbix Agent 2`.
 
 Default value: `$zabbix::params::zabbix_package_agent`
 

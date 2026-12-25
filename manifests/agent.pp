@@ -2,7 +2,13 @@
 # @param ensure Ensure that the agent is either present or absent
 # @param zabbix_version This is the zabbix version.
 # @param zabbix_package_state The state of the package that needs to be installed: present or latest.
-# @param zabbix_package_agent The name of the agent package that we manage
+# @param zabbix_package_agent
+#   The name of the agent package that we manage.
+#   When the agent is installed from an MSI file on Windows, this has to be the
+#   display name of the package, e.g. `Zabbix Agent (64-bit)` or
+#   `Zabbix Agent 2 (64-bit)`.
+#   The module writes a configuration file for agent 2 when the name is
+#   `zabbix-agent2` or starts with `Zabbix Agent 2`.
 # @param manage_firewall When true, it will create iptables rules.
 # @param manage_repo When true, it will create repository for installing the agent.
 # @param manage_choco
@@ -232,7 +238,9 @@ class zabbix::agent (
   String $service_type                                 = $zabbix::params::service_type,
   Boolean $manage_startup_script                       = $zabbix::params::manage_startup_script,
 ) inherits zabbix::params {
-  $agent2 = $zabbix_package_agent == 'zabbix-agent2'
+  # The package is called 'zabbix-agent2', except when it is installed from the
+  # MSI on Windows. Then it has the display name, e.g. 'Zabbix Agent 2 (64-bit)'.
+  $agent2 = $zabbix_package_agent == 'zabbix-agent2' or $zabbix_package_agent =~ /^Zabbix Agent 2\b/
 
   # Set up overrides if the ensure parameter is set to 'absent'
   $choco_ensure = $ensure ? { 'absent' => 'absent', default => $zabbix_version, }

@@ -554,6 +554,42 @@ describe 'zabbix::agent' do
         end
       end
 
+      context 'when zabbix_package_agent is a Windows MSI display name', if: facts[:os]['family'] == 'windows' do
+        agent1_only = %w[EnableRemoteCommands LogRemoteCommands StartAgents MaxLinesPerSecond]
+
+        let :params do
+          {
+            enableremotecommands: 1,
+            manage_choco: false,
+            zabbix_package_agent: zabbix_package_agent,
+            zabbix_package_provider: 'windows',
+            zabbix_package_source: 'C:\\path\\to\\zabbix_installer.msi',
+          }
+        end
+
+        context 'for Zabbix agent 2' do
+          let(:zabbix_package_agent) { 'Zabbix Agent 2 (64-bit)' }
+
+          it { is_expected.to compile.with_all_deps }
+          it { is_expected.to contain_package('Zabbix Agent 2 (64-bit)') }
+
+          agent1_only.each do |option|
+            it { is_expected.to contain_file(config_path).without_content(%r{^#{option}=}) }
+          end
+        end
+
+        context 'for the classic Zabbix agent' do
+          let(:zabbix_package_agent) { 'Zabbix Agent (64-bit)' }
+
+          it { is_expected.to compile.with_all_deps }
+          it { is_expected.to contain_package('Zabbix Agent (64-bit)') }
+
+          agent1_only.each do |option|
+            it { is_expected.to contain_file(config_path).with_content(%r{^#{option}=}) }
+          end
+        end
+      end
+
       context 'when ensure is absent and manage_startup_script is true' do
         let :params do
           { ensure: 'absent', manage_startup_script: true }
