@@ -354,9 +354,10 @@ class zabbix::agent (
 
   # Controlling the 'zabbix-agent' service
   service { $servicename:
-    ensure  => $_service_ensure,
-    enable  => $_service_enable,
-    require => $service_require,
+    ensure    => $_service_ensure,
+    enable    => $_service_enable,
+    require   => $service_require,
+    subscribe => $startup_require,
   }
 
   # Override the service provider on AIX
