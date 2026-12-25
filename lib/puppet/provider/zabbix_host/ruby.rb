@@ -14,6 +14,7 @@ Puppet::Type.type(:zabbix_host).provide(:ruby, parent: Puppet::Provider::Zabbix)
         selectInterfaces: %w[interfaceid type main ip port useip details],
         selectGroups: ['name'],
         selectMacros: %w[macro value],
+        selectTags: %w[tag value automatic],
         output: %w[host proxy_hostid tls_accept tls_connect tls_issuer tls_subject],
       },
     )
@@ -38,6 +39,8 @@ Puppet::Type.type(:zabbix_host).provide(:ruby, parent: Puppet::Provider::Zabbix)
         group_create: nil,
         templates: h['parentTemplates'].map { |x| x['host'] },
         macros: h['macros'].map { |macro| { macro['macro'] => macro['value'] } },
+        # automatic (LLD) tags are not managed and host.update never removes them
+        tags: (h['tags'] || []).reject { |tag| tag['automatic'].to_i == 1 }.map { |tag| { 'tag' => tag['tag'], 'value' => tag['value'].to_s } },
         proxy: proxy_select,
         interfacetype: interface['type'].to_i,
         interfacedetails: interface['details'],
@@ -86,6 +89,7 @@ Puppet::Type.type(:zabbix_host).provide(:ruby, parent: Puppet::Provider::Zabbix)
       ],
       templates: templates,
       groups: groups,
+      tags: @resource[:tags].nil? ? [] : @resource[:tags],
       tls_connect: tls_connect,
       tls_accept: tls_accept,
       tls_issuer: @resource[:tls_issuer].nil? ? '' : @resource[:tls_issuer],
@@ -227,6 +231,16 @@ Puppet::Type.type(:zabbix_host).provide(:ruby, parent: Puppet::Provider::Zabbix)
       params: {
         hostid: @property_hash[:id],
         macros: macroarray,
+      },
+    )
+  end
+
+  def tags=(array)
+    zbx.query(
+      method: 'host.update',
+      params: {
+        hostid: @property_hash[:id],
+        tags: array,
       },
     )
   end
