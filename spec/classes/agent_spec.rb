@@ -314,6 +314,26 @@ describe 'zabbix::agent' do
         it { is_expected.to contain_file(config_path).with_content %r{^Alias=name2$} }
       end
 
+      context 'when declaring a custom agent_configfile_path' do
+        next if facts[:kernel] == 'windows'
+
+        let :params do
+          {
+            agent_configfile_path: '/etc/zabbix/zabbix_agent2.conf',
+          }
+        end
+
+        it { is_expected.to contain_file('/etc/zabbix/zabbix_agentd.conf').with_ensure('absent') }
+
+        context 'with purge_default_configfile false' do
+          let :params do
+            super().merge(purge_default_configfile: false)
+          end
+
+          it { is_expected.not_to contain_file('/etc/zabbix/zabbix_agentd.conf') }
+        end
+      end
+
       context 'with the configuration directory on Windows', if: facts[:os]['name'] == 'windows' do
         let :params do
           {}
