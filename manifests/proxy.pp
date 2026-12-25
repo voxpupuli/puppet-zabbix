@@ -8,6 +8,10 @@
 # @param zabbix_version This is the zabbix version.
 # @param zabbix_package_state The state of the package that needs to be installed: present or latest.
 # @param manage_database When true, it will configure the database and execute the sql scripts.
+# @param manage_database_server
+#   When true together with manage_database, install the database server and create the database and user on this host.
+#   Set to false when the database runs on another host (e.g. managed there with zabbix::database);
+#   the sql scripts are still executed against database_host. A database client must then be installed on this host.
 # @param manage_firewall When true, it will create iptables rules.
 # @param firewall_chain The iptables chain to add the firewall rules to.
 # @param manage_repo When true, it will create repository for installing the proxy.
@@ -160,10 +164,10 @@
 #    #class { 'postgresql::client': }
 #    class { 'mysql::client': }
 #    class { 'zabbix::proxy':
-#      zabbix_server_host => '192.168.1.1',
-#      manage_database    => false,
-#      database_host      => 'wdpuppet04.dj-wasabi.local',
-#      database_type      => 'mysql',
+#      zabbix_server_host     => '192.168.1.1',
+#      manage_database_server => false,
+#      database_host          => 'wdpuppet04.dj-wasabi.local',
+#      database_type          => 'mysql',
 #    }
 #  }
 #
@@ -195,6 +199,7 @@ class zabbix::proxy (
   $zabbix_version                                                             = $zabbix::params::zabbix_version,
   $zabbix_package_state                                                       = $zabbix::params::zabbix_package_state,
   Boolean $manage_database                                                    = $zabbix::params::manage_database,
+  Boolean $manage_database_server                                             = true,
   Boolean $manage_firewall                                                    = $zabbix::params::manage_firewall,
   String[1] $firewall_chain                                                   = 'INPUT',
   Boolean $manage_repo                                                        = $zabbix::params::manage_repo,
@@ -452,9 +457,10 @@ class zabbix::proxy (
   }
 
   # The zabbix class declares zabbix::database as well, so only declare and
-  # depend on it here when the proxy manages its own database. That lets the
+  # depend on it here when the proxy manages its own database server. That lets the
   # proxy share a node with the server when manage_database is false.
-  $database_dependency = $manage_database ? {
+  $_manage_database_server = $manage_database and $manage_database_server
+  $database_dependency = $_manage_database_server ? {
     true    => [Class['zabbix::database']],
     default => [],
   }
@@ -477,7 +483,7 @@ class zabbix::proxy (
     }
   }
 
-  if $manage_database {
+  if $_manage_database_server {
     class { 'zabbix::database':
       manage_database   => $manage_database,
       database_type     => $database_type,

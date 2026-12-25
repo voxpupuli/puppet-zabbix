@@ -2617,10 +2617,10 @@ node 'wdpuppet03.dj-wasabi.local' {
   #class { 'postgresql::client': }
   class { 'mysql::client': }
   class { 'zabbix::proxy':
-    zabbix_server_host => '192.168.1.1',
-    manage_database    => false,
-    database_host      => 'wdpuppet04.dj-wasabi.local',
-    database_type      => 'mysql',
+    zabbix_server_host     => '192.168.1.1',
+    manage_database_server => false,
+    database_host          => 'wdpuppet04.dj-wasabi.local',
+    database_type          => 'mysql',
   }
 }
 
@@ -2656,6 +2656,7 @@ The following parameters are available in the `zabbix::proxy` class:
 * [`zabbix_version`](#-zabbix--proxy--zabbix_version)
 * [`zabbix_package_state`](#-zabbix--proxy--zabbix_package_state)
 * [`manage_database`](#-zabbix--proxy--manage_database)
+* [`manage_database_server`](#-zabbix--proxy--manage_database_server)
 * [`manage_firewall`](#-zabbix--proxy--manage_firewall)
 * [`firewall_chain`](#-zabbix--proxy--firewall_chain)
 * [`manage_repo`](#-zabbix--proxy--manage_repo)
@@ -2812,6 +2813,16 @@ Data type: `Boolean`
 When true, it will configure the database and execute the sql scripts.
 
 Default value: `$zabbix::params::manage_database`
+
+##### <a name="-zabbix--proxy--manage_database_server"></a>`manage_database_server`
+
+Data type: `Boolean`
+
+When true together with manage_database, install the database server and create the database and user on this host.
+Set to false when the database runs on another host (e.g. managed there with zabbix::database);
+the sql scripts are still executed against database_host. A database client must then be installed on this host.
+
+Default value: `true`
 
 ##### <a name="-zabbix--proxy--manage_firewall"></a>`manage_firewall`
 
