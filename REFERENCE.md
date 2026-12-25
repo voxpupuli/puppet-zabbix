@@ -1455,6 +1455,7 @@ The following parameters are available in the `zabbix::agent` class:
 * [`service_type`](#-zabbix--agent--service_type)
 * [`include_dir`](#-zabbix--agent--include_dir)
 * [`include_dir_purge`](#-zabbix--agent--include_dir_purge)
+* [`include_glob`](#-zabbix--agent--include_glob)
 * [`unsafeuserparameters`](#-zabbix--agent--unsafeuserparameters)
 * [`userparameter`](#-zabbix--agent--userparameter)
 * [`loadmodulepath`](#-zabbix--agent--loadmodulepath)
@@ -2106,6 +2107,15 @@ Data type: `Any`
 Include dir to purge.
 
 Default value: `$zabbix::params::agent_include_purge`
+
+##### <a name="-zabbix--agent--include_glob"></a>`include_glob`
+
+Data type: `Optional[String[1]]`
+
+Only include files in include_dir that match this pattern, e.g. '*.conf'.
+The agent includes every file in include_dir when this is unset.
+
+Default value: `undef`
 
 ##### <a name="-zabbix--agent--unsafeuserparameters"></a>`unsafeuserparameters`
 

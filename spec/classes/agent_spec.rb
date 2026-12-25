@@ -412,6 +412,26 @@ describe 'zabbix::agent' do
         end
       end
 
+      context 'without include_glob' do
+        let :params do
+          super().merge(agent_configfile_path: config_path)
+        end
+
+        it { is_expected.to contain_file(config_path).with_content(%r{^Include=#{Regexp.escape(include_dir)}$}) }
+      end
+
+      context 'with include_glob' do
+        let :params do
+          super().merge(agent_configfile_path: config_path, include_glob: '*.conf')
+        end
+
+        separator = (facts[:os]['family'] == 'windows') ? '\\' : '/'
+
+        it { is_expected.to compile.with_all_deps }
+        it { is_expected.to contain_file(include_dir).with_ensure('directory') }
+        it { is_expected.to contain_file(config_path).with_content(%r{^Include=#{Regexp.escape("#{include_dir}#{separator}*.conf")}$}) }
+      end
+
       context 'tlsaccept with one value array' do
         if facts[:kernel] == 'Linux'
           let :params do
