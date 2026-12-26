@@ -152,6 +152,18 @@ describe 'zabbix::agent' do
         end
 
         it { is_expected.to contain_class('zabbix::resources::agent').with_templates(['Linux by Zabbix agent']) }
+        it { is_expected.to contain_class('zabbix::resources::agent').with_tags(nil) }
+      end
+
+      context 'when declaring manage_resources is true and zbx_tags' do
+        let :params do
+          {
+            manage_resources: true,
+            zbx_tags: [{ 'tag' => 'env', 'value' => 'prod' }, { 'tag' => 'role' }],
+          }
+        end
+
+        it { is_expected.to contain_class('zabbix::resources::agent').with_tags([{ 'tag' => 'env', 'value' => 'prod' }, { 'tag' => 'role' }]) }
       end
 
       context 'configuration file with hostnameitem' do

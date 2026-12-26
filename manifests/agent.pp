@@ -34,6 +34,7 @@
 # @param zbx_group_create Whether to create hostgroup if missing.
 # @param zbx_templates List of templates which will be added when host is configured.
 # @param zbx_macros List of macros which will be added when host is configured.
+# @param zbx_tags List of tags which will be set when host is configured. Existing tags are left alone when undef.
 # @param zbx_interface_type Integer specifying type of interface to be created.
 # @param zbx_interface_details Hash with interface details for SNMP when interface type is 2.
 # @param agent_configfile_path Agent config file path defaults to /etc/zabbix/zabbix_agentd.conf.
@@ -172,6 +173,7 @@ class zabbix::agent (
   $zbx_group_create                                    = $zabbix::params::agent_zbx_group_create,
   $zbx_templates                                       = $zabbix::params::agent_zbx_templates,
   Array[Hash] $zbx_macros                              = [],
+  Optional[Zabbix::Tags] $zbx_tags                     = undef,
   Integer[1,4] $zbx_interface_type                     = 1,
   Variant[Array, Hash] $zbx_interface_details          = [],
   $agent_configfile_path                               = $zabbix::params::agent_configfile_path,
@@ -286,6 +288,7 @@ class zabbix::agent (
       group_create     => $zbx_group_create,
       templates        => $zbx_templates,
       macros           => $zbx_macros,
+      tags             => $zbx_tags,
       interfacetype    => $zbx_interface_type,
       interfacedetails => $zbx_interface_details,
       proxy            => $use_proxy,
