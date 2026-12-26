@@ -115,6 +115,9 @@
 # @param service_type Systemd service type
 # @param include_dir You may include individual files or all files in a directory in the configuration file.
 # @param include_dir_purge Include dir to purge.
+# @param include_glob
+#   Only include files in include_dir that match this pattern, e.g. '*.conf'.
+#   The agent includes every file in include_dir when this is unset.
 # @param unsafeuserparameters Allow all characters to be passed in arguments to user-defined parameters.
 # @param userparameter User-defined parameter to monitor.
 # @param loadmodulepath Full path to location of agent modules.
@@ -201,6 +204,7 @@ class zabbix::agent (
   Optional[String[1]] $zabbix_user                     = $zabbix::params::agent_zabbix_user,
   $include_dir                                         = $zabbix::params::agent_include,
   $include_dir_purge                                   = $zabbix::params::agent_include_purge,
+  Optional[String[1]] $include_glob                    = undef,
   $unsafeuserparameters                                = $zabbix::params::agent_unsafeuserparameters,
   $userparameter                                       = $zabbix::params::agent_userparameter,
   Optional[String[1]] $loadmodulepath                  = $zabbix::params::agent_loadmodulepath,

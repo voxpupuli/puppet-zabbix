@@ -300,7 +300,8 @@ AllowRoot=<%= @allowroot %>
 #	Installing Zabbix will create include directory in /usr/local/etc, unless modified during the compile time.
 #
 # Mandatory: no
-Include=<%= @include_dir %>
+<%# The classic agent on Windows only accepts a pattern after a backslash -%>
+Include=<%= @include_dir %><% if @include_glob %><%= @kernel == 'windows' ? '\\' : '/' %><%= @include_glob %><% end %>
 
 
 ####### USER-DEFINED MONITORED PARAMETERS #######
