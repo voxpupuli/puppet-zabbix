@@ -9,3 +9,6 @@ postgresql::globals::confdir: '/var/lib/pgsql/data'
 postgresql::globals::bindir: '/usr/bin'
 # AL2023 does not ship the en_US.UTF-8 locale.
 postgresql::globals::locale: 'C.UTF-8'
+# AL2023 ships versioned MariaDB package names.
+mysql::server::package_name: 'mariadb1011-server'
+mysql::client::package_name: 'mariadb1011'

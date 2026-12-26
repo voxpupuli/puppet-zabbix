@@ -24,7 +24,11 @@ class zabbix::database::mysql (
   assert_private()
 
   if ($database_schema_path == false) or ($database_schema_path == '') {
-    $schema_path = '/usr/share/zabbix-sql-scripts/mysql/'
+    # Zabbix 8.0 moved the sql scripts to /usr/share/zabbix/sql-scripts
+    $schema_path = versioncmp($zabbix_version, '8.0') >= 0 ? {
+      true    => '/usr/share/zabbix/sql-scripts/mysql/',
+      default => '/usr/share/zabbix-sql-scripts/mysql/',
+    }
   }
   else {
     $schema_path = $database_schema_path
