@@ -335,6 +335,7 @@ describe 'zabbix::proxy' do
             logfile: '/var/log/zabbix/proxy_server.log',
             logtype: 'file',
             logslowqueries: '0',
+            maxconcurrentchecksperpoller: 500,
             mode: '0',
             offlinebuffer: '1',
             pidfile: '/var/run/zabbix/proxy_server.pid',
@@ -344,14 +345,17 @@ describe 'zabbix::proxy' do
             sslcertlocation_dir: '/usr/lib/zabbix/ssl/certs',
             sslkeylocation_dir: '/usr/lib/zabbix/ssl/keys',
             sslcalocation_dir: '/usr/lib/zabbix/ssl/certs',
+            startagentpollers: 11,
             startdbsyncers: '4',
             startdiscoverers: '15',
+            starthttpagentpollers: 12,
             starthttppollers: '15',
             startipmipollers: '15',
             startpingers: '15',
             startpollers: '15',
             startpollersunreachable: '15',
             startpreprocessors: 10,
+            startsnmppollers: 13,
             starttrappers: '15',
             startvmwarecollectors: '0',
             timeout: '20',
@@ -397,6 +401,10 @@ describe 'zabbix::proxy' do
         it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^ProxyOfflineBuffer=1$} }
         it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^DataSenderFrequency=1$} }
         it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^StartPollers=15$} }
+        it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^StartAgentPollers=11$} }
+        it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^StartHTTPAgentPollers=12$} }
+        it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^StartSNMPPollers=13$} }
+        it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^MaxConcurrentChecksPerPoller=500$} }
         it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^StartIPMIPollers=15$} }
         it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^StartPreprocessors=10$} }
         it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^StartPollersUnreachable=15$} }
@@ -441,6 +449,68 @@ describe 'zabbix::proxy' do
         it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^TLSCipherPSK13=TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256$} }
         it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^TLSCipherAll=TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256$} }
         it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^TLSCipherAll13=EECDH\+aRSA\+AES128:RSA\+aRSA\+AES128:kECDHEPSK\+AES128:kPSK\+AES128$} }
+      end
+
+      context 'with asynchronous poller parameters' do
+        describe 'with defaults on version 7.0' do
+          let :params do
+            {
+              zabbix_version: '7.0',
+            }
+          end
+
+          it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^StartAgentPollers=1$} }
+          it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^StartHTTPAgentPollers=1$} }
+          it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^StartSNMPPollers=1$} }
+          it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^MaxConcurrentChecksPerPoller=1000$} }
+        end
+
+        describe 'with the lowest allowed values' do
+          let :params do
+            {
+              maxconcurrentchecksperpoller: 1,
+              startagentpollers: 0,
+              starthttpagentpollers: 0,
+              startsnmppollers: 0,
+              zabbix_version: '7.0',
+            }
+          end
+
+          it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^StartAgentPollers=0$} }
+          it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^StartHTTPAgentPollers=0$} }
+          it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^StartSNMPPollers=0$} }
+          it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_content %r{^MaxConcurrentChecksPerPoller=1$} }
+        end
+
+        describe 'on version 6.0' do
+          let :params do
+            {
+              zabbix_version: '6.0',
+            }
+          end
+
+          it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').without_content %r{^StartAgentPollers=} }
+          it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').without_content %r{^StartHTTPAgentPollers=} }
+          it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').without_content %r{^StartSNMPPollers=} }
+          it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').without_content %r{^MaxConcurrentChecksPerPoller=} }
+        end
+
+        {
+          maxconcurrentchecksperpoller: 0,
+          startagentpollers: 1001,
+          starthttpagentpollers: 1001,
+          startsnmppollers: 1001,
+        }.each do |param, value|
+          describe "with #{param} out of range" do
+            let :params do
+              {
+                param => value,
+              }
+            end
+
+            it { is_expected.to compile.and_raise_error(%r{parameter '#{param}'}) }
+          end
+        end
       end
 
       context "with zabbix_proxy.conf and version #{zabbix_version}" do
