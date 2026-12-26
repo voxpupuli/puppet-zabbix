@@ -53,20 +53,20 @@ define zabbix::startup (
   } elsif $facts['os']['family'] in ['Debian', 'RedHat'] {
     # Currently other osfamily without systemd is not supported
     $osfamily_downcase = downcase($facts['os']['family'])
-    file { "/etc/init.d/${service_name}":
+    file { "/etc/init.d/${name}":
       ensure  => file,
       mode    => '0755',
-      content => template("zabbix/${name}-${osfamily_downcase}.init.erb"),
+      content => template("zabbix/${service_name}-${osfamily_downcase}.init.erb"),
     }
   } elsif $facts['os']['family'] in ['AIX'] {
-    file { "/etc/rc.d/init.d/${service_name}":
+    file { "/etc/rc.d/init.d/${name}":
       ensure  => file,
       mode    => '0755',
       content => epp('zabbix/zabbix-agent-aix.init.epp', { 'pidfile' => $pidfile, 'agent_configfile_path' => $agent_configfile_path, 'zabbix_user' => $zabbix_user }),
     }
-    file { "/etc/rc.d/rc2.d/S999${service_name}":
+    file { "/etc/rc.d/rc2.d/S999${name}":
       ensure => 'link',
-      target => "/etc/rc.d/init.d/${service_name}",
+      target => "/etc/rc.d/init.d/${name}",
     }
   } elsif ($facts['os']['family'] == 'windows') {
     exec { "install_agent_${name}":
