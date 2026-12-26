@@ -148,7 +148,6 @@ class zabbix::repo (
           subscribe   => File['/etc/zypp/repos.d/zabbix.repo'],
         }
 
-        File['/etc/zypp/repos.d/zabbix.repo'] -> Package<|tag == 'zabbix'|>
         Exec['zypper_refresh_zabbix'] -> Package<|tag == 'zabbix'|>
       }
       default: {
