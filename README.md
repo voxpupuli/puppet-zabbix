@@ -219,6 +219,23 @@ class { 'zabbix::agent':
 ***Note***
 `manage_startup_script => false` was mandatory to run agent2 in module version 10.x.x
 
+To install agent 2 from the MSI file on Windows, `zabbix_package_agent` has to be the display name of the package:
+```ruby
+class { 'zabbix::agent':
+  zabbix_version          => '7.0',
+  manage_choco            => false,
+  zabbix_package_agent    => 'Zabbix Agent 2 (64-bit)',
+  zabbix_package_provider => 'windows',
+  zabbix_package_source   => 'C:/Windows/Temp/zabbix_agent2-windows-amd64-openssl.msi',
+  agent_configfile_path   => 'C:/Program Files/Zabbix Agent 2/zabbix_agent2.conf',
+  include_dir             => 'C:/Program Files/Zabbix Agent 2/zabbix_agent2.d',
+  include_dir_purge       => false,
+  logfile                 => 'C:/Program Files/Zabbix Agent 2/zabbix_agent2.log',
+  servicename             => 'Zabbix Agent 2',
+  server                  => '192.168.20.11',
+}
+```
+
 ### Usage zabbix-proxy
 
 Like the zabbix-server, the zabbix-proxy can also be used in 2 ways:
