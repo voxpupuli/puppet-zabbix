@@ -87,6 +87,32 @@ describe 'zabbix::repo' do
             it { is_expected.to contain_apt__source('zabbix').with_location("http://repo.zabbix.com/zabbix/#{version}/stable/#{facts[:os]['name'].downcase}/") }
           end
         end
+      when 'Suse'
+
+        it { is_expected.to compile.with_all_deps }
+        it { is_expected.to contain_class('zabbix::params') }
+        it { is_expected.to contain_class('zabbix::repo') }
+
+        context 'when manage_repo is true' do
+          let :params do
+            {
+              zabbix_version: '7.0',
+              manage_repo: true,
+            }
+          end
+
+          it { is_expected.to contain_file('/etc/zypp/repos.d/zabbix.repo').with_content(%r{https://repo\.zabbix\.com/zabbix/7\.0/sles/#{facts[:os]['release']['major']}/\$basearch/}) }
+          it { is_expected.to contain_file('/etc/zypp/repos.d/zabbix.repo').with_content(%r{gpgkey=https://repo\.zabbix\.com/RPM-GPG-KEY-ZABBIX-B5333005}) }
+          it { is_expected.to contain_exec('zypper_refresh_zabbix') }
+
+          context 'with a package tagged zabbix' do
+            let :pre_condition do
+              "package { 'zabbix-test': ensure => present, tag => 'zabbix' }"
+            end
+
+            it { is_expected.to contain_exec('zypper_refresh_zabbix').that_comes_before('Package[zabbix-test]') }
+          end
+        end
       when 'RedHat'
 
         it { is_expected.to compile.with_all_deps }

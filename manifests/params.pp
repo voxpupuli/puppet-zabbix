@@ -495,6 +495,13 @@ class zabbix::params {
 
   $default_web_config_owner = $facts['os']['family'] ? {
     'Debian' => 'www-data',
+    'Suse'   => 'wwwrun',
+    default  => 'apache',
+  }
+
+  $default_web_config_group = $facts['os']['family'] ? {
+    'Debian' => 'www-data',
+    'Suse'   => 'www',
     default  => 'apache',
   }
 
@@ -517,11 +524,11 @@ class zabbix::params {
     if $_web_config_group =~ /^\S+$/ {
       $web_config_group = $_web_config_group
     } else {
-      $web_config_group = $default_web_config_owner
+      $web_config_group = $default_web_config_group
     }
   } else {
     # getvar returned undef
-    $web_config_group = $default_web_config_owner
+    $web_config_group = $default_web_config_group
   }
 
   # the package provider we use to install the zabbixapi gem
