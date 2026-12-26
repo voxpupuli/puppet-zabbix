@@ -5,8 +5,8 @@ def prepare_host
 
   apply_manifest <<~PUPPET
     $services = $facts['os']['family'] ? {
-      'RedHat' => ['zabbix-server', 'httpd', 'zabbix-agentd', 'zabbix-agent', 'zabbix-agent2'],
-      'Debian' => ['zabbix-server', 'apache2', 'zabbix-agentd', 'zabbix-agent', 'zabbix-agent2'],
+      'RedHat' => ['zabbix-server', 'zabbix-proxy', 'httpd', 'zabbix-agentd', 'zabbix-agent', 'zabbix-agent2'],
+      'Debian' => ['zabbix-server', 'zabbix-proxy', 'apache2', 'zabbix-agentd', 'zabbix-agent', 'zabbix-agent2'],
       default  => ['zabbix-agentd', 'zabbix-agent', 'zabbix-agent2'],
     }
     service { $services:
@@ -14,8 +14,8 @@ def prepare_host
     }
 
     $packages = $facts['os']['family'] ? {
-      'RedHat' => ['zabbix-server-pgsql', 'zabbix-server-pgsql-scl', 'zabbix-web', 'zabbix-web-pgsql', 'zabbix-web-pgsql-scl', 'zabbix-frontend-php', 'zabbix-sql-scripts', 'zabbix-agent', 'zabbix-agent2'],
-      'Debian' => ['zabbix-server-pgsql', 'zabbix-web-pgsql', 'zabbix-frontend-php', 'zabbix-sql-scripts', 'zabbix-agent', 'zabbix-agent2'],
+      'RedHat' => ['zabbix-server-pgsql', 'zabbix-proxy-pgsql', 'zabbix-proxy-sqlite3', 'zabbix-server-pgsql-scl', 'zabbix-web', 'zabbix-web-pgsql', 'zabbix-web-pgsql-scl', 'zabbix-frontend-php', 'zabbix-sql-scripts', 'zabbix-agent', 'zabbix-agent2'],
+      'Debian' => ['zabbix-server-pgsql', 'zabbix-proxy-pgsql', 'zabbix-proxy-sqlite3', 'zabbix-web-pgsql', 'zabbix-frontend-php', 'zabbix-sql-scripts', 'zabbix-agent', 'zabbix-agent2'],
       default  => ['zabbix-agent', 'zabbix-agent2'],
     }
 
@@ -31,9 +31,10 @@ def prepare_host
 
   shell <<~SHELL
     /opt/puppetlabs/puppet/bin/gem uninstall zabbixapi -a
-    rm -f /etc/zabbix/.*done
+    rm -f /etc/zabbix/.*done /tmp/zabbix_proxy.db
     if id postgres > /dev/null 2>&1; then
       su - postgres -c "psql -c 'drop database if exists zabbix_server;'"
+      su - postgres -c "psql -c 'drop database if exists zabbix_proxy;'"
     fi
   SHELL
 end
