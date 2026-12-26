@@ -1491,6 +1491,7 @@ The following parameters are available in the `zabbix::agent` class:
 * [`service_type`](#-zabbix--agent--service_type)
 * [`include_dir`](#-zabbix--agent--include_dir)
 * [`include_dir_purge`](#-zabbix--agent--include_dir_purge)
+* [`include_dir_purge_force`](#-zabbix--agent--include_dir_purge_force)
 * [`unsafeuserparameters`](#-zabbix--agent--unsafeuserparameters)
 * [`userparameter`](#-zabbix--agent--userparameter)
 * [`loadmodulepath`](#-zabbix--agent--loadmodulepath)
@@ -2142,6 +2143,14 @@ Data type: `Any`
 Include dir to purge.
 
 Default value: `$zabbix::params::agent_include_purge`
+
+##### <a name="-zabbix--agent--include_dir_purge_force"></a>`include_dir_purge_force`
+
+Data type: `Any`
+
+force purge of include dir, needed if it contains sub directories.
+
+Default value: `$zabbix::params::agent_include_purge_force`
 
 ##### <a name="-zabbix--agent--unsafeuserparameters"></a>`unsafeuserparameters`
 

@@ -115,6 +115,7 @@
 # @param service_type Systemd service type
 # @param include_dir You may include individual files or all files in a directory in the configuration file.
 # @param include_dir_purge Include dir to purge.
+# @param include_dir_purge_force force purge of include dir, needed if it contains sub directories.
 # @param unsafeuserparameters Allow all characters to be passed in arguments to user-defined parameters.
 # @param userparameter User-defined parameter to monitor.
 # @param loadmodulepath Full path to location of agent modules.
@@ -200,6 +201,7 @@ class zabbix::agent (
   $allowroot                                           = $zabbix::params::agent_allowroot,
   Optional[String[1]] $zabbix_user                     = $zabbix::params::agent_zabbix_user,
   $include_dir                                         = $zabbix::params::agent_include,
+  $include_dir_purge_force                               = $zabbix::params::agent_include_purge_force,
   $include_dir_purge                                   = $zabbix::params::agent_include_purge,
   $unsafeuserparameters                                = $zabbix::params::agent_unsafeuserparameters,
   $userparameter                                       = $zabbix::params::agent_userparameter,
@@ -238,7 +240,7 @@ class zabbix::agent (
   $choco_ensure = $ensure ? { 'absent' => 'absent', default => $zabbix_version, }
   $dir_ensure = $ensure ? { 'absent' => $ensure, default => 'directory', }
   $file_ensure = $ensure ? { 'absent' => $ensure, default => 'file', }
-  $include_dir_force = $ensure ? { 'absent' => true, default => undef, }
+  $include_dir_force = $ensure ? { 'absent' => true, default => $include_dir_purge_force, }
   $_include_dir_purge = $ensure ? { 'absent' => true, default => $include_dir_purge, }
   $_manage_repo = $ensure ? { 'absent' => false, default => $manage_repo, }
   $_service_enable = $ensure ? { 'absent' => false, default => $service_enable, }
