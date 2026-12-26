@@ -26,7 +26,11 @@ class zabbix::database::postgresql (
   if $database_schema_path != false and $database_schema_path != '' {
     $schema_path = $database_schema_path
   } else {
-    $schema_path = '/usr/share/zabbix-sql-scripts/postgresql/'
+    # Zabbix 8.0 moved the sql scripts to /usr/share/zabbix/sql-scripts
+    $schema_path = versioncmp($zabbix_version, '8.0') >= 0 ? {
+      true    => '/usr/share/zabbix/sql-scripts/postgresql/',
+      default => '/usr/share/zabbix-sql-scripts/postgresql/',
+    }
   }
 
   $done_file = '/etc/zabbix/.schema.done'

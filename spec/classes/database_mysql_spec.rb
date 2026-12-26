@@ -24,7 +24,7 @@ describe 'zabbix::database::mysql' do
       end
 
       # path to sql files on Debian and RedHat
-      path = '/usr/share/zabbix-sql-scripts/mysql/'
+      path = (Gem::Version.new(zabbix_version) >= Gem::Version.new('8.0')) ? '/usr/share/zabbix/sql-scripts/mysql/' : '/usr/share/zabbix-sql-scripts/mysql/'
 
       sql_server = 'server.sql'
 
