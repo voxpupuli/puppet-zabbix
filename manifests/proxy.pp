@@ -439,6 +439,14 @@ class zabbix::proxy (
     tag    => 'zabbix',
   }
 
+  # The zabbix class declares zabbix::database as well, so only declare and
+  # depend on it here when the proxy manages its own database. That lets the
+  # proxy share a node with the server when manage_database is false.
+  $database_dependency = $manage_database ? {
+    true    => [Class['zabbix::database']],
+    default => [],
+  }
+
   # Controlling the 'zabbix-proxy' service
   if $manage_service {
     service { $proxy_service_name:
@@ -448,35 +456,30 @@ class zabbix::proxy (
       enable     => true,
       subscribe  => [
         File[$proxy_configfile_path],
-        Class['zabbix::database'],
-      ],
+      ] + $database_dependency,
       require    => [
         Package["zabbix-proxy-${db}"],
         File[$include_dir],
         File[$proxy_configfile_path],
-        Class['zabbix::database'],
-      ],
+      ] + $database_dependency,
     }
   }
 
-  $before_database = $manage_database ? {
-    true  => [Class["zabbix::database::${database_type}"]],
-    false => [],
-  }
-
-  class { 'zabbix::database':
-    manage_database   => $manage_database,
-    database_type     => $database_type,
-    zabbix_type       => 'proxy',
-    database_name     => $database_name,
-    database_user     => $database_user,
-    database_password => $database_password,
-    database_host     => $database_host,
-    database_charset  => $database_charset,
-    database_collate  => $database_collate,
-    zabbix_proxy      => $zabbix_proxy,
-    zabbix_proxy_ip   => $zabbix_proxy_ip,
-    before            => $before_database,
+  if $manage_database {
+    class { 'zabbix::database':
+      manage_database   => $manage_database,
+      database_type     => $database_type,
+      zabbix_type       => 'proxy',
+      database_name     => $database_name,
+      database_user     => $database_user,
+      database_password => $database_password,
+      database_host     => $database_host,
+      database_charset  => $database_charset,
+      database_collate  => $database_collate,
+      zabbix_proxy      => $zabbix_proxy,
+      zabbix_proxy_ip   => $zabbix_proxy_ip,
+      before            => Class["zabbix::database::${database_type}"],
+    }
   }
 
   # Configuring the zabbix-proxy configuration file
@@ -512,9 +515,9 @@ class zabbix::proxy (
 
   # check if selinux is active and allow zabbix
   if fact('os.selinux.enabled') == true and $manage_selinux {
-    selboolean { 'zabbix_can_network':
+    ensure_resource('selboolean', 'zabbix_can_network', {
       persistent => true,
       value      => 'on',
-    }
+    })
   }
 }
