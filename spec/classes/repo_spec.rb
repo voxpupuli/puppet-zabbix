@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require 'deep_merge'
 require 'spec_helper'
 
 describe 'zabbix::repo' do
@@ -9,8 +8,6 @@ describe 'zabbix::repo' do
       let :facts do
         facts
       end
-
-      zabbix_version = ENV.fetch('BEAKER_FACTER_zabbix_version', '7.0')
 
       case facts[:os]['family']
       when 'Archlinux', 'FreeBSD', 'Gentoo', 'AIX'
@@ -37,17 +34,57 @@ describe 'zabbix::repo' do
         %w[arm64 aarch64].each do |arch|
           context "on #{arch}" do
             let :facts do
-              facts.deep_merge(os: { architecture: arch })
+              facts.merge(os: facts[:os].merge(architecture: arch))
             end
 
+            context 'with Zabbix 7.0' do
+              let :params do
+                {
+                  zabbix_version: '7.0',
+                  manage_repo: true,
+                }
+              end
+
+              it { is_expected.to contain_apt__source('zabbix').with_location("http://repo.zabbix.com/zabbix/7.0/#{facts[:os]['name'].downcase}-arm64/") }
+            end
+
+            # Zabbix 7.2 and newer have no separate repository for arm64.
+            %w[7.2 7.4 8.0].each do |version|
+              context "with Zabbix #{version}" do
+                let :params do
+                  {
+                    zabbix_version: version,
+                    manage_repo: true,
+                  }
+                end
+
+                it { is_expected.to contain_apt__source('zabbix').with_location("http://repo.zabbix.com/zabbix/#{version}/stable/#{facts[:os]['name'].downcase}/") }
+              end
+            end
+          end
+        end
+
+        context 'on Zabbix 7.0' do
+          let :params do
+            {
+              zabbix_version: '7.0',
+              manage_repo: true,
+            }
+          end
+
+          it { is_expected.to contain_apt__source('zabbix').with_location("http://repo.zabbix.com/zabbix/7.0/#{facts[:os]['name'].downcase}/") }
+        end
+
+        %w[7.2 7.4 8.0].each do |version|
+          context "on Zabbix #{version}" do
             let :params do
               {
-                zabbix_version: zabbix_version.to_s,
+                zabbix_version: version,
                 manage_repo: true,
               }
             end
 
-            it { is_expected.to contain_apt__source('zabbix').with_location("http://repo.zabbix.com/zabbix/#{zabbix_version}/#{facts[:os]['name'].downcase}-arm64/") }
+            it { is_expected.to contain_apt__source('zabbix').with_location("http://repo.zabbix.com/zabbix/#{version}/stable/#{facts[:os]['name'].downcase}/") }
           end
         end
       when 'RedHat'
@@ -129,6 +166,19 @@ describe 'zabbix::repo' do
 
             it { is_expected.to contain_yumrepo('zabbix-nonsupported').with_gpgkey('https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-79EA5ED4') } if facts[:os]['release']['major'].to_i < 9
             it { is_expected.to contain_yumrepo('zabbix-nonsupported').with_gpgkey('https://repo.zabbix.com/RPM-GPG-KEY-ZABBIX-08EFA7DD') } if facts[:os]['release']['major'].to_i >= 9
+          end
+        end
+
+        %w[7.2 7.4 8.0].each do |version|
+          context "on RedHat #{major} and Zabbix #{version}" do
+            let :params do
+              {
+                zabbix_version: version,
+                manage_repo: true,
+              }
+            end
+
+            it { is_expected.to contain_yumrepo('zabbix').with_baseurl("https://repo.zabbix.com/zabbix/#{version}/stable/#{repo_name}/#{major}/$basearch/") }
           end
         end
       end
