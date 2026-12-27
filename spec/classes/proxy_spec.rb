@@ -212,6 +212,14 @@ describe 'zabbix::proxy' do
         it { is_expected.to contain_class('zabbix::database::postgresql').with_database_user('zabbix-proxy') }
         it { is_expected.to contain_class('zabbix::database::postgresql').with_database_password('zabbix-proxy') }
         it { is_expected.to contain_class('zabbix::database::postgresql').with_database_host('localhost') }
+
+        context 'when database_password is Sensitive' do
+          let(:params) do
+            super().merge(database_password: sensitive('zabbix-proxy'))
+          end
+
+          it { is_expected.to contain_class('zabbix::database::postgresql').with(database_password: sensitive('zabbix-proxy')) }
+        end
       end
 
       context 'with zabbix::database::mysql class' do

@@ -113,6 +113,14 @@ describe 'zabbix::server' do
         it { is_expected.to contain_class('zabbix::database::postgresql').with_database_user('zabbix-server') }
         it { is_expected.to contain_class('zabbix::database::postgresql').with_database_password('zabbix-server') }
         it { is_expected.to contain_class('zabbix::database::postgresql').with_database_host('localhost') }
+
+        context 'when database_password is Sensitive' do
+          let :params do
+            super().merge(database_password: sensitive('zabbix-server'))
+          end
+
+          it { is_expected.to contain_class('zabbix::database::postgresql').with(database_password: sensitive('zabbix-server')) }
+        end
       end
 
       context 'with zabbix::database::mysql class' do
@@ -133,6 +141,14 @@ describe 'zabbix::server' do
         it { is_expected.to contain_class('zabbix::database::mysql').with_database_user('zabbix-server') }
         it { is_expected.to contain_class('zabbix::database::mysql').with_database_password('zabbix-server') }
         it { is_expected.to contain_class('zabbix::database::mysql').with_database_host('localhost') }
+
+        context 'when database_password is Sensitive' do
+          let :params do
+            super().merge(database_password: sensitive('zabbix-server'))
+          end
+
+          it { is_expected.to contain_class('zabbix::database::mysql').with(database_password: sensitive('zabbix-server')) }
+        end
       end
 
       # So if manage_firewall is set to true, it should install

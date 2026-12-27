@@ -164,6 +164,20 @@ describe 'zabbix::web' do
         end
       end
 
+      describe 'when zabbix_api_pass is Sensitive' do
+        let :params do
+          super().merge(
+            manage_resources: true,
+            zabbix_api_pass: sensitive('zabbix'),
+          )
+        end
+
+        it do
+          is_expected.to contain_file('/etc/zabbix/api.conf')
+            .with(content: sensitive(%r{zabbix_pass    = zabbix}))
+        end
+      end
+
       describe 'when manage_resources is false' do
         let :params do
           super().merge(manage_resources: false)

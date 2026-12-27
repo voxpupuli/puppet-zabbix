@@ -65,6 +65,24 @@ describe 'zabbix::database::mysql' do
           it { is_expected.to compile.with_all_deps }
           it { is_expected.to contain_exec('zabbix_server_create.sql').with_command("cd #{path} && if [ -f #{sql_server}.gz ]; then gunzip -f #{sql_server}.gz ; fi && mysql -h 'rspec.puppet.com' -u 'zabbix-server' -p'zabbix-server' -D 'zabbix-server' < #{sql_server} && touch /etc/zabbix/.schema.done") }
         end
+
+        describe 'and database_password is Sensitive' do
+          let :params do
+            {
+              database_name: 'zabbix-server',
+              database_user: 'zabbix-server',
+              database_password: sensitive('zabbix-server'),
+              database_host: 'rspec.puppet.com',
+              zabbix_type: 'server',
+              zabbix_version: zabbix_version,
+            }
+          end
+
+          it do
+            is_expected.to contain_exec('zabbix_server_create.sql')
+              .with(command: sensitive(%r{^.*-p'zabbix-server'.*$}))
+          end
+        end
       end
 
       context "when zabbix_type is proxy and zabbix version is #{zabbix_version}" do
@@ -103,6 +121,24 @@ describe 'zabbix::database::mysql' do
           it { is_expected.to contain_class('zabbix::database::mysql') }
           it { is_expected.to compile.with_all_deps }
           it { is_expected.to contain_exec('zabbix_proxy_create.sql').with_command("cd #{path} && mysql -h 'rspec.puppet.com' -u 'zabbix-proxy' -p'zabbix-proxy' -D 'zabbix-proxy' < proxy.sql && touch /etc/zabbix/.schema.done") }
+        end
+
+        describe 'and database_password is Sensitive' do
+          let :params do
+            {
+              database_name: 'zabbix-proxy',
+              database_user: 'zabbix-proxy',
+              database_password: sensitive('zabbix-proxy'),
+              database_host: 'rspec.puppet.com',
+              zabbix_type: 'proxy',
+              zabbix_version: zabbix_version,
+            }
+          end
+
+          it do
+            is_expected.to contain_exec('zabbix_proxy_create.sql')
+              .with(command: sensitive(%r{^.*-p'zabbix-proxy'.*$}))
+          end
         end
       end
     end
