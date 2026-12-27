@@ -29,7 +29,7 @@ describe 'zabbix::database::postgresql' do
         ]
       end
 
-      path = '/usr/share/zabbix-sql-scripts/postgresql/'
+      path = (Gem::Version.new(zabbix_version) >= Gem::Version.new('8.0')) ? '/usr/share/zabbix/sql-scripts/postgresql/' : '/usr/share/zabbix-sql-scripts/postgresql/'
       sql_server = 'server.sql'
 
       describe "when version is #{zabbix_version}" do

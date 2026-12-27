@@ -33,7 +33,7 @@
 #   path.
 # @param manage_database When true, it will configure the database and execute the sql scripts.
 # @param manage_php
-#   If set, version of PHP to install on systems where default one is not supported by Zabbix (actually only EL8).
+#   If set, version of PHP to install on systems where default one is not supported by Zabbix (EL8, and EL9 with Zabbix 8.0 or newer).
 # @param manage_repo When true (default) this module will manage the Zabbix repository.
 # @param manage_firewall When true, it will create iptables rules.
 # @param manage_service
