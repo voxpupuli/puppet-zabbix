@@ -117,6 +117,25 @@ Puppet::Type.newtype(:zabbix_host) do
     end
   end
 
+  newproperty(:tags, array_matching: :all) do
+    desc 'Array of hashes (tags) with the keys tag and value which should be set on this host.'
+
+    validate do |value|
+      valid = value.is_a?(Hash) && (value.keys - %w[tag value]).empty? &&
+              value['tag'].is_a?(String) && !value['tag'].empty? &&
+              (!value.key?('value') || value['value'].is_a?(String))
+      raise ArgumentError, 'tags must be hashes with a tag key (non-empty string) and optional string value' unless valid
+    end
+
+    munge do |value|
+      { 'tag' => value['tag'], 'value' => value['value'].to_s }
+    end
+
+    def insync?(is)
+      is.sort_by { |t| [t['tag'], t['value']] } == should.sort_by { |t| [t['tag'], t['value']] }
+    end
+  end
+
   newproperty(:proxy) do
     desc 'Whether it is monitored by an proxy or not.'
   end
