@@ -14,8 +14,6 @@
 
 1. [Overview](#overview)
 2. [Upgrade](#upgrade)
-    * [to 1.0.0](#100)
-    * [to 2.0.0](#200)
 3. [Module Description - What the module does and why it is useful](#module-description)
 4. [Setup - The basics of getting started with the zabbix module](#setup)
     * [zabbix-server](#setup-zabbix-server)
@@ -59,49 +57,7 @@ This module make uses of this gem: https://github.com/express42/zabbixapi
 With this gem it is possible to create/update hosts/proxy in ruby easy.
 
 ## Upgrade
-### 1.0.0
-With release 1.0.0 the zabbix::server class is split into 3 classes:
-
-  - zabbix::web
-  - zabbix::server
-  - zabbix::database
-
-Now you can use 3 machines for each purpose. This is something for the bigger environments to spread the load.
-
-When upgrading from 0.x.x to 1.x.x, be aware of the following changes:
-
-  - Choose the correct zabbix setup for your environment *:
-    - Single node
-    - Multi node
-  - Path changes for the database ".done" file. Create the following files in /etc/zabbix/:
-    - /etc/zabbix/.schema.done
-    - /etc/zabbix/.images.done
-    - /etc/zabbix/.data.done
-  - Rename of the following parameters:
-    - dbtype --> database_type
-    - dbhost --> database_host
-    - dbuser --> database_user
-    - dbpass --> database_password
-    - dbschema --> database_schema
-    - dbname --> database_name
-    - dbsocket --> database_socket
-    - dbport --> database_port
-
-\* check [this](#usage-zabbix-server) document/paragraph how to setup your environment. There were multiple changes to make this work (Like moving parameters to other (new) classes).
-
-In case I missed something, please let me know and will update this document.
-
-### 2.0.0
-Altough this is an major update, there is only one small change that we need to discuss and is specifically for the Zabbix Proxy.
-
-The following properties for the zabbix::proxy needs to have the sizes:
-
-  * vmwarecachesize
-  * cachesize
-  * historycachesize
-  * historytextcachesize
-
-Before 2.0.0 these could be used with an single integer, as in the template was hardcoded the 'M'. With release 2.0.0 you'll have to use the correct full size like: 8M, 16M or 2G.
+Breaking changes for each major release are listed in the [CHANGELOG](CHANGELOG.md). Check it before upgrading to a new major version.
 
 ## Setup
 As this puppet module contains specific components for zabbix, you'll need to specify which you want to install. Every zabbix component has his own zabbix:: class. Here you'll find each component.
