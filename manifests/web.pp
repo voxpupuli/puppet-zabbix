@@ -267,6 +267,12 @@ class zabbix::web (
     include apache
     include apache::mod::dir
 
+    # Zabbix 8.0 packages install the frontend under ui/
+    $web_root = versioncmp($zabbix_version, '8.0') >= 0 ? {
+      true    => '/usr/share/zabbix/ui',
+      default => '/usr/share/zabbix',
+    }
+
     Package[$zabbix_web_package] -> Class['apache']
     if $facts['os']['family'] == 'RedHat' {
       include apache::mod::proxy
@@ -285,7 +291,7 @@ class zabbix::web (
       }
 
       $fcgi_filematch = {
-        path     => '/usr/share/zabbix',
+        path     => $web_root,
         provider => 'directory',
         addhandlers => [
           {
@@ -330,7 +336,7 @@ class zabbix::web (
       # We create nonssl vhost for redirecting non ssl
       # traffic to https.
       apache::vhost { "${zabbix_url}_nonssl":
-        docroot        => '/usr/share/zabbix',
+        docroot        => $web_root,
         manage_docroot => false,
         default_vhost  => $default_vhost,
         port           => $apache_listenport,
@@ -355,35 +361,35 @@ class zabbix::web (
     }
 
     apache::vhost { $zabbix_url:
-      docroot         => '/usr/share/zabbix',
+      docroot         => $web_root,
       ip              => $apache_listen_ip,
       port            => $apache_listen_port,
       default_vhost   => $default_vhost,
       add_listen      => true,
       directories     => [
         merge({
-            path     => '/usr/share/zabbix',
+            path     => $web_root,
             provider => 'directory',
             require  => 'all granted',
           }, $fcgi_filematch
         ),
         {
-          path     => '/usr/share/zabbix/conf',
+          path     => "${web_root}/conf",
           provider => 'directory',
           require  => 'all denied',
         },
         {
-          path     => '/usr/share/zabbix/api',
+          path     => "${web_root}/api",
           provider => 'directory',
           require  => 'all denied',
         },
         {
-          path     => '/usr/share/zabbix/include',
+          path     => "${web_root}/include",
           provider => 'directory',
           require  => 'all denied',
         },
         {
-          path     => '/usr/share/zabbix/include/classes',
+          path     => "${web_root}/include/classes",
           provider => 'directory',
           require  => 'all denied',
         },

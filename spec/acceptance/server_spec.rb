@@ -5,11 +5,11 @@ require 'spec_helper_acceptance'
 zabbix_version = ENV.fetch('BEAKER_FACTER_zabbix_version', '7.0')
 
 describe 'zabbix::server class', unless: default[:platform] =~ %r{archlinux} do
-  before(:all) do
-    prepare_host
-  end
-
   context 'default parameters' do
+    before(:all) do
+      prepare_host
+    end
+
     it_behaves_like 'an idempotent resource' do
       # this is a minimal working example if you've a postgres server
       # running on another node. multinode testing with beaker is pain,
@@ -41,6 +41,11 @@ describe 'zabbix::server class', unless: default[:platform] =~ %r{archlinux} do
   end
 
   context "deploys a zabbix #{zabbix_version} server" do
+    # Start clean so the schema for this version is loaded
+    before(:all) do
+      prepare_host
+    end
+
     it_behaves_like 'an idempotent resource' do
       # this is a minimal working example if you've a postgres server
       # running on another node. multinode testing with beaker is pain,

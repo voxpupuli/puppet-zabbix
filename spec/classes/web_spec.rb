@@ -290,6 +290,21 @@ describe 'zabbix::web' do
 
         it { is_expected.to contain_apache__vhost('zabbix.example.com').with_mdomain(true) }
       end
+
+      { '7.0' => '/usr/share/zabbix', '8.0' => '/usr/share/zabbix/ui' }.each do |version, web_root|
+        describe "with zabbix_version #{version}" do
+          let :params do
+            super().merge(zabbix_version: version)
+          end
+
+          it { is_expected.to contain_apache__vhost('zabbix.example.com').with_docroot(web_root) }
+
+          it 'denies access to the conf directory' do
+            directories = catalogue.resource('Apache::Vhost', 'zabbix.example.com')[:directories]
+            expect(directories).to include(include('path' => "#{web_root}/conf", 'require' => 'all denied'))
+          end
+        end
+      end
     end
   end
 end

@@ -1,0 +1,3 @@
+---
+# Zabbix 8.0 needs PostgreSQL 15 or newer, Ubuntu 22.04 defaults to 14
+postgresql::globals::version: '16'
