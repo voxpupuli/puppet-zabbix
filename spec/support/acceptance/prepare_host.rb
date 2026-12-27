@@ -33,7 +33,11 @@ def prepare_host
     /opt/puppetlabs/puppet/bin/gem uninstall zabbixapi -a
     rm -f /etc/zabbix/.*done
     if id postgres > /dev/null 2>&1; then
-      su - postgres -c "psql -c 'drop database if exists zabbix_server;'"
+      # Sessions can outlive a stopped zabbix-server; terminate them before the drop
+      su - postgres -c 'psql -v ON_ERROR_STOP=1' <<'SQL'
+    select pg_terminate_backend(pid) from pg_stat_activity where datname = 'zabbix_server';
+    drop database if exists zabbix_server;
+    SQL
     fi
   SHELL
 end
