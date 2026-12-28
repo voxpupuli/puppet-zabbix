@@ -28,12 +28,13 @@ describe Puppet::Type.type(:zabbix_host).provider(:ruby) do
   end
 
   describe '.instances' do
-    let(:zbx) { instance_double(ZabbixApi, proxies: instance_double(ZabbixApi::Proxies, all: {})) }
+    let(:zbx) { instance_double(ZabbixApi, proxies: instance_double(ZabbixApi::Proxies, all: {}), client: instance_double(ZabbixApi::Client, api_version: '6.0.0')) }
     let(:api_host) do
       {
         'hostid' => '10084',
         'host' => 'test1.example.com',
-        'proxy_hostid' => '0',
+        'proxyid' => '0',
+        'proxy_groupid' => '0',
         'tls_accept' => '1',
         'tls_connect' => '1',
         'tls_issuer' => '',
