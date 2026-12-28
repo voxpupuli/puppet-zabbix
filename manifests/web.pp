@@ -54,12 +54,17 @@
 # @param database_password Database password. ignored for sqlite.
 # @param database_socket Path to mysql socket.
 # @param database_port Database port when not using local socket. Ignored for sqlite.
-# @param zabbix_server The fqdn name of the host running the zabbix-server. When single node: localhost
+# @param zabbix_server
+#   The fqdn name of the host running the zabbix-server. When single node: localhost
+#   When not localhost, it is written as $ZBX_SERVER. Keep localhost for HA clusters,
+#   so the frontend finds the active node from the database.
 # @param zabbix_server_name
 #   The fqdn name of the host running the zabbix-server. When single node:
 #   localhost
 #   This can also be used to upave a different name such as "Zabbix DEV"
-# @param zabbix_listenport The port on which the zabbix-server is listening. Default: 10051
+# @param zabbix_listenport
+#   The port on which the zabbix-server is listening. Default: 10051
+#   Only written as $ZBX_SERVER_PORT when zabbix_server is not localhost.
 # @param apache_php_max_execution_time Max execution time for php. Default: 300
 # @param apache_php_memory_limit PHP memory size limit. Default: 128M
 # @param apache_php_post_max_size PHP maximum post size data. Default: 16M
