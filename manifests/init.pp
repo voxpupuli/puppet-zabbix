@@ -367,6 +367,7 @@ class zabbix (
     database_type                            => $database_type,
     manage_repo                              => $manage_repo,
     zabbix_version                           => $zabbix_version,
+    manage_php                               => $manage_php,
     zabbix_package_state                     => $zabbix_package_state,
     zabbix_timezone                          => $zabbix_timezone,
     zabbix_template_dir                      => $zabbix_template_dir,
