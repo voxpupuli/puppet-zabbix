@@ -78,7 +78,7 @@ describe Puppet::Type.type(:zabbix_proxy) do
 
   describe 'autorequiring' do
     let(:config_file) do
-      Puppet::Type.type(:file).new(name: '/etc/zabbix/api.conf', ensure: :file)
+      Puppet::Type.type(:file).new(name: '/etc/zabbix/api.conf', ensure: :file, provider: :posix)
     end
     let(:catalog) do
       Puppet::Resource::Catalog.new
