@@ -36,6 +36,7 @@
 #   If set, version of PHP to install on systems where default one is not supported by Zabbix (EL8, and EL9 with Zabbix 8.0 or newer).
 # @param manage_repo When true (default) this module will manage the Zabbix repository.
 # @param manage_firewall When true, it will create iptables rules.
+# @param firewall_chain The iptables chain to add the firewall rules to.
 # @param manage_service
 #   When true, it will ensure service running and enabled.
 #   When false, it does not care about service
@@ -236,6 +237,7 @@ class zabbix (
   $default_vhost                                                              = $zabbix::params::default_vhost,
   $manage_vhost                                                               = $zabbix::params::manage_vhost,
   $manage_firewall                                                            = $zabbix::params::manage_firewall,
+  String[1] $firewall_chain                                                   = 'INPUT',
   Optional[String] $manage_php                                                = undef,
   $manage_repo                                                                = $zabbix::params::manage_repo,
   $manage_resources                                                           = $zabbix::params::manage_resources,
@@ -417,6 +419,7 @@ class zabbix (
     zabbix_version               => $zabbix_version,
     zabbix_package_state         => $zabbix_package_state,
     manage_firewall              => $manage_firewall,
+    firewall_chain               => $firewall_chain,
     manage_php                   => $manage_php,
     manage_repo                  => $manage_repo,
     manage_database              => $manage_database,

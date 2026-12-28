@@ -9,6 +9,7 @@
 # @param zabbix_package_state The state of the package that needs to be installed: present or latest.
 # @param manage_database When true, it will configure the database and execute the sql scripts.
 # @param manage_firewall When true, it will create iptables rules.
+# @param firewall_chain The iptables chain to add the firewall rules to.
 # @param manage_repo When true, it will create repository for installing the proxy.
 # @param manage_resources When true, it will export resources so that the zabbix-server can create via the zabbix-api proxy.
 # @param manage_service
@@ -191,6 +192,7 @@ class zabbix::proxy (
   $zabbix_package_state                                                       = $zabbix::params::zabbix_package_state,
   Boolean $manage_database                                                    = $zabbix::params::manage_database,
   Boolean $manage_firewall                                                    = $zabbix::params::manage_firewall,
+  String[1] $firewall_chain                                                   = 'INPUT',
   Boolean $manage_repo                                                        = $zabbix::params::manage_repo,
   Boolean $manage_resources                                                   = $zabbix::params::manage_resources,
   Boolean $manage_service                                                     = $zabbix::params::manage_service,
@@ -504,6 +506,7 @@ class zabbix::proxy (
   # Manage firewall
   if $manage_firewall {
     firewall { '151 zabbix-proxy':
+      chain => $firewall_chain,
       dport => $listenport,
       proto => 'tcp',
       jump  => 'accept',

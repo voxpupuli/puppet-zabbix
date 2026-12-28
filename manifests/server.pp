@@ -15,6 +15,7 @@
 # @param manage_database When true, it will configure the database and execute the sql scripts.
 # @param zabbix_package_state The state of the package that needs to be installed: present or latest.
 # @param manage_firewall When true, it will create iptables rules.
+# @param firewall_chain The iptables chain to add the firewall rules to.
 # @param manage_service
 #   When true, it will ensure service running and enabled.
 #   When false, it does not care about service
@@ -181,6 +182,7 @@ class zabbix::server (
   $zabbix_version                                                             = $zabbix::params::zabbix_version,
   $zabbix_package_state                                                       = $zabbix::params::zabbix_package_state,
   Boolean $manage_firewall                                                    = $zabbix::params::manage_firewall,
+  String[1] $firewall_chain                                                   = 'INPUT',
   Optional[String] $manage_php                                                = undef,
   Boolean $manage_repo                                                        = $zabbix::params::manage_repo,
   Boolean $manage_database                                                    = $zabbix::params::manage_database,
@@ -463,6 +465,7 @@ class zabbix::server (
   # Manage firewall
   if $manage_firewall {
     firewall { '151 zabbix-server':
+      chain => $firewall_chain,
       dport => $listenport,
       proto => 'tcp',
       jump  => 'accept',

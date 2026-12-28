@@ -2,6 +2,7 @@
 # @param zabbix_version This is the zabbix version.
 # @param zabbix_package_state The state of the package that needs to be installed: present or latest.
 # @param manage_firewall When true, it will create iptables rules.
+# @param firewall_chain The iptables chain to add the firewall rules to.
 # @param manage_repo When true, it will create repository for installing the javagateway.
 # @param pidfile Name of pid file.
 # @param listenip List of comma delimited ip addresses that the agent should listen on.
@@ -17,6 +18,7 @@ class zabbix::javagateway (
   $zabbix_version           = $zabbix::params::zabbix_version,
   $zabbix_package_state     = $zabbix::params::zabbix_package_state,
   Boolean $manage_firewall  = $zabbix::params::manage_firewall,
+  String[1] $firewall_chain = 'INPUT',
   Boolean $manage_repo      = $zabbix::params::manage_repo,
   $pidfile                  = $zabbix::params::javagateway_pidfile,
   $listenip                 = $zabbix::params::javagateway_listenip,
@@ -67,6 +69,7 @@ class zabbix::javagateway (
   # Manage firewall
   if $manage_firewall {
     firewall { '152 zabbix-javagateway':
+      chain => $firewall_chain,
       dport => $listenport,
       proto => 'tcp',
       jump  => 'accept',

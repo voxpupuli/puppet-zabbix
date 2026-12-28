@@ -101,6 +101,7 @@ The following parameters are available in the `zabbix` class:
 * [`manage_php`](#-zabbix--manage_php)
 * [`manage_repo`](#-zabbix--manage_repo)
 * [`manage_firewall`](#-zabbix--manage_firewall)
+* [`firewall_chain`](#-zabbix--firewall_chain)
 * [`manage_service`](#-zabbix--manage_service)
 * [`manage_resources`](#-zabbix--manage_resources)
 * [`manage_vhost`](#-zabbix--manage_vhost)
@@ -358,6 +359,14 @@ Data type: `Any`
 When true, it will create iptables rules.
 
 Default value: `$zabbix::params::manage_firewall`
+
+##### <a name="-zabbix--firewall_chain"></a>`firewall_chain`
+
+Data type: `String[1]`
+
+The iptables chain to add the firewall rules to.
+
+Default value: `'INPUT'`
 
 ##### <a name="-zabbix--manage_service"></a>`manage_service`
 
@@ -1419,6 +1428,7 @@ The following parameters are available in the `zabbix::agent` class:
 * [`zabbix_package_state`](#-zabbix--agent--zabbix_package_state)
 * [`zabbix_package_agent`](#-zabbix--agent--zabbix_package_agent)
 * [`manage_firewall`](#-zabbix--agent--manage_firewall)
+* [`firewall_chain`](#-zabbix--agent--firewall_chain)
 * [`manage_repo`](#-zabbix--agent--manage_repo)
 * [`manage_choco`](#-zabbix--agent--manage_choco)
 * [`zabbix_package_provider`](#-zabbix--agent--zabbix_package_provider)
@@ -1544,6 +1554,14 @@ Data type: `Boolean`
 When true, it will create iptables rules.
 
 Default value: `$zabbix::params::manage_firewall`
+
+##### <a name="-zabbix--agent--firewall_chain"></a>`firewall_chain`
+
+Data type: `String[1]`
+
+The iptables chain to add the firewall rules to.
+
+Default value: `'INPUT'`
 
 ##### <a name="-zabbix--agent--manage_repo"></a>`manage_repo`
 
@@ -2449,6 +2467,7 @@ The following parameters are available in the `zabbix::javagateway` class:
 * [`zabbix_version`](#-zabbix--javagateway--zabbix_version)
 * [`zabbix_package_state`](#-zabbix--javagateway--zabbix_package_state)
 * [`manage_firewall`](#-zabbix--javagateway--manage_firewall)
+* [`firewall_chain`](#-zabbix--javagateway--firewall_chain)
 * [`manage_repo`](#-zabbix--javagateway--manage_repo)
 * [`pidfile`](#-zabbix--javagateway--pidfile)
 * [`listenip`](#-zabbix--javagateway--listenip)
@@ -2479,6 +2498,14 @@ Data type: `Boolean`
 When true, it will create iptables rules.
 
 Default value: `$zabbix::params::manage_firewall`
+
+##### <a name="-zabbix--javagateway--firewall_chain"></a>`firewall_chain`
+
+Data type: `String[1]`
+
+The iptables chain to add the firewall rules to.
+
+Default value: `'INPUT'`
 
 ##### <a name="-zabbix--javagateway--manage_repo"></a>`manage_repo`
 
@@ -2630,6 +2657,7 @@ The following parameters are available in the `zabbix::proxy` class:
 * [`zabbix_package_state`](#-zabbix--proxy--zabbix_package_state)
 * [`manage_database`](#-zabbix--proxy--manage_database)
 * [`manage_firewall`](#-zabbix--proxy--manage_firewall)
+* [`firewall_chain`](#-zabbix--proxy--firewall_chain)
 * [`manage_repo`](#-zabbix--proxy--manage_repo)
 * [`manage_resources`](#-zabbix--proxy--manage_resources)
 * [`manage_service`](#-zabbix--proxy--manage_service)
@@ -2788,6 +2816,14 @@ Data type: `Boolean`
 When true, it will create iptables rules.
 
 Default value: `$zabbix::params::manage_firewall`
+
+##### <a name="-zabbix--proxy--firewall_chain"></a>`firewall_chain`
+
+Data type: `String[1]`
+
+The iptables chain to add the firewall rules to.
+
+Default value: `'INPUT'`
 
 ##### <a name="-zabbix--proxy--manage_repo"></a>`manage_repo`
 
@@ -4064,6 +4100,7 @@ The following parameters are available in the `zabbix::server` class:
 * [`manage_database`](#-zabbix--server--manage_database)
 * [`zabbix_package_state`](#-zabbix--server--zabbix_package_state)
 * [`manage_firewall`](#-zabbix--server--manage_firewall)
+* [`firewall_chain`](#-zabbix--server--firewall_chain)
 * [`manage_service`](#-zabbix--server--manage_service)
 * [`server_configfile_path`](#-zabbix--server--server_configfile_path)
 * [`server_config_owner`](#-zabbix--server--server_config_owner)
@@ -4242,6 +4279,14 @@ Data type: `Boolean`
 When true, it will create iptables rules.
 
 Default value: `$zabbix::params::manage_firewall`
+
+##### <a name="-zabbix--server--firewall_chain"></a>`firewall_chain`
+
+Data type: `String[1]`
+
+The iptables chain to add the firewall rules to.
+
+Default value: `'INPUT'`
 
 ##### <a name="-zabbix--server--manage_service"></a>`manage_service`
 

@@ -231,7 +231,19 @@ describe 'zabbix::agent' do
           }
         end
 
-        it { is_expected.to contain_firewall('150 zabbix-agent from 192.168.1.1') }
+        it { is_expected.to contain_firewall('150 zabbix-agent from 192.168.1.1').with_chain('INPUT') }
+      end
+
+      context 'when declaring manage_firewall is true with firewall_chain' do
+        let :params do
+          {
+            server: '192.168.1.1',
+            manage_firewall: true,
+            firewall_chain: 'ZABBIX',
+          }
+        end
+
+        it { is_expected.to contain_firewall('150 zabbix-agent from 192.168.1.1').with_chain('ZABBIX') }
       end
 
       context 'when declaring manage_firewall is false with single server' do

@@ -289,7 +289,18 @@ describe 'zabbix::proxy' do
           }
         end
 
-        it { is_expected.to contain_firewall('151 zabbix-proxy') }
+        it { is_expected.to contain_firewall('151 zabbix-proxy').with_chain('INPUT') }
+      end
+
+      context 'when declaring manage_firewall is true with firewall_chain' do
+        let(:params) do
+          {
+            manage_firewall: true,
+            firewall_chain: 'ZABBIX',
+          }
+        end
+
+        it { is_expected.to contain_firewall('151 zabbix-proxy').with_chain('ZABBIX') }
       end
 
       context 'when declaring manage_firewall is false' do
