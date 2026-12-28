@@ -282,6 +282,24 @@ describe 'zabbix::proxy' do
         it { is_expected.not_to contain_package('zabbix-sql-scripts') }
       end
 
+      context 'when manage_database_server is false' do
+        let(:params) do
+          {
+            manage_database_server: false,
+            database_host: 'db.example.com',
+          }
+        end
+
+        it { is_expected.to compile.with_all_deps }
+        it { is_expected.not_to contain_class('zabbix::database') }
+        it { is_expected.not_to contain_class('postgresql::server') }
+        it { is_expected.not_to contain_postgresql__server__db('zabbix_proxy') }
+        it { is_expected.not_to contain_postgresql__server__pg_hba_rule('Allow zabbix-proxy to access database') }
+        it { is_expected.to contain_class('zabbix::database::postgresql').with_database_host('db.example.com') }
+        it { is_expected.to contain_package('zabbix-sql-scripts') }
+        it { is_expected.to contain_exec('zabbix_create.sql') }
+      end
+
       context 'when declaring manage_firewall is true' do
         let(:params) do
           {
