@@ -35,11 +35,19 @@ describe 'zabbix::web' do
         facts
       end
 
+      let :root_group do
+        case facts[:os]['family']
+        when 'FreeBSD' then 'wheel'
+        when 'AIX' then 'system'
+        else 'root'
+        end
+      end
+
       context 'with all defaults' do
         it { is_expected.to compile.with_all_deps }
         it { is_expected.to contain_class('Zabbix::Params') }
         it { is_expected.to contain_class('Zabbix::Repo') }
-        it { is_expected.to contain_file('/etc/zabbix/web').with_ensure('directory') }
+        it { is_expected.to contain_file('/etc/zabbix/web').with_ensure('directory').with_owner('root').with_group(root_group).with_mode('0755') }
 
         it { is_expected.to contain_apt__source('zabbix') }                              if facts[:os]['family'] == 'Debian'
         it { is_expected.to contain_yumrepo('zabbix') }                                  if facts[:os]['family'] == 'RedHat'
@@ -147,7 +155,7 @@ describe 'zabbix::web' do
           is_expected.to contain_file('/etc/zabbix/api.conf')
             .with_ensure('file')
             .with_owner('root')
-            .with_group('root')
+            .with_group(root_group)
             .with_mode('0400')
             .with_content(%r{zabbix_url     = zabbix\.example\.com})
             .with_content(%r{zabbix_user    = Admin})
@@ -156,7 +164,7 @@ describe 'zabbix::web' do
         end
 
         it { is_expected.to contain_package('zabbixapi').with_provider('puppet_gem') }
-        it { is_expected.to contain_file('/etc/zabbix/imported_templates').with_ensure('directory') }
+        it { is_expected.to contain_file('/etc/zabbix/imported_templates').with_ensure('directory').with_owner('root').with_group(root_group).with_mode('0755') }
 
         it do
           web_package = (facts[:os]['family'] == 'RedHat') ? 'zabbix-web' : 'zabbix-frontend-php'

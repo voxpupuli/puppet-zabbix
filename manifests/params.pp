@@ -1,5 +1,8 @@
 # @summary This class manages zabbix server parameters
-class zabbix::params {
+# @param root_group Group name used for root-owned files and directories.
+class zabbix::params (
+  String[1] $root_group,
+) {
   # It seems that ubuntu has an different fping path...
   case $facts['os']['family'] {
     'Debian' : {

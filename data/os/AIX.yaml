@@ -1,0 +1,2 @@
+---
+zabbix::params::root_group: system
