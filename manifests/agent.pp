@@ -38,6 +38,8 @@
 # @param zbx_interface_type Integer specifying type of interface to be created.
 # @param zbx_interface_details Hash with interface details for SNMP when interface type is 2.
 # @param agent_configfile_path Agent config file path defaults to /etc/zabbix/zabbix_agentd.conf.
+# @param purge_default_configfile
+#   Remove /etc/zabbix/zabbix_agentd.conf when agent_configfile_path is set to another file.
 # @param pidfile Name of pid file.
 # @param servicename Zabbix's agent service name.
 # @param logfile Name of log file.
@@ -178,6 +180,7 @@ class zabbix::agent (
   Integer[1,4] $zbx_interface_type                     = 1,
   Variant[Array, Hash] $zbx_interface_details          = [],
   $agent_configfile_path                               = $zabbix::params::agent_configfile_path,
+  Boolean $purge_default_configfile                    = true,
   $pidfile                                             = $zabbix::params::agent_pidfile,
   $servicename                                         = $zabbix::params::agent_servicename,
   Enum['console', 'file', 'system'] $logtype           = $zabbix::params::agent_logtype,
@@ -358,7 +361,7 @@ class zabbix::agent (
     $startup_require = undef
   }
 
-  if $agent_configfile_path != '/etc/zabbix/zabbix_agentd.conf' and $facts['kernel'] != 'windows' {
+  if $purge_default_configfile and $agent_configfile_path != '/etc/zabbix/zabbix_agentd.conf' and $facts['kernel'] != 'windows' {
     file { '/etc/zabbix/zabbix_agentd.conf':
       ensure  => absent,
       require => Package[$zabbix_package_agent],

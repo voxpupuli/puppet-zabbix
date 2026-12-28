@@ -1434,6 +1434,7 @@ The following parameters are available in the `zabbix::agent` class:
 * [`zbx_interface_type`](#-zabbix--agent--zbx_interface_type)
 * [`zbx_interface_details`](#-zabbix--agent--zbx_interface_details)
 * [`agent_configfile_path`](#-zabbix--agent--agent_configfile_path)
+* [`purge_default_configfile`](#-zabbix--agent--purge_default_configfile)
 * [`pidfile`](#-zabbix--agent--pidfile)
 * [`servicename`](#-zabbix--agent--servicename)
 * [`logfile`](#-zabbix--agent--logfile)
@@ -1670,6 +1671,14 @@ Data type: `Any`
 Agent config file path defaults to /etc/zabbix/zabbix_agentd.conf.
 
 Default value: `$zabbix::params::agent_configfile_path`
+
+##### <a name="-zabbix--agent--purge_default_configfile"></a>`purge_default_configfile`
+
+Data type: `Boolean`
+
+Remove /etc/zabbix/zabbix_agentd.conf when agent_configfile_path is set to another file.
+
+Default value: `true`
 
 ##### <a name="-zabbix--agent--pidfile"></a>`pidfile`
 
