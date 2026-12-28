@@ -73,6 +73,44 @@ describe 'zabbix::proxy' do
         it { is_expected.to contain_file('/etc/zabbix/zabbix_proxy.conf').with_require('Package[zabbix-proxy-pgsql]') }
       end
 
+      describe 'when database_type is sqlite' do
+        let :params do
+          {
+            database_type: 'sqlite',
+            database_name: '/var/lib/zabbix/proxy/zabbix_proxy.db',
+          }
+        end
+
+        it { is_expected.to compile.with_all_deps }
+        it { is_expected.to contain_package('zabbix-proxy-sqlite3') }
+
+        it {
+          is_expected.to contain_file('/var/lib/zabbix/proxy').with(
+            ensure: 'directory',
+            owner: 'zabbix',
+            group: 'zabbix',
+            require: 'Package[zabbix-proxy-sqlite3]',
+            before: 'File[/etc/zabbix/zabbix_proxy.conf]',
+          )
+        }
+
+        context 'with the database in a shared directory' do
+          let :params do
+            super().merge(database_name: '/tmp/zabbix_proxy.db')
+          end
+
+          it { is_expected.not_to contain_file('/tmp') }
+        end
+
+        context 'with a relative database_name' do
+          let :params do
+            super().merge(database_name: 'zabbix_proxy')
+          end
+
+          it { is_expected.not_to contain_file('.') }
+        end
+      end
+
       describe 'when database_type is mysql' do
         let :params do
           {

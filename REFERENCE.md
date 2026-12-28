@@ -3031,7 +3031,7 @@ Default value: `$zabbix::params::proxy_database_host`
 
 Data type: `Any`
 
-Database name.
+Database name. For sqlite, the path to the database file, whose directory is created when absolute.
 
 Default value: `$zabbix::params::proxy_database_name`
 

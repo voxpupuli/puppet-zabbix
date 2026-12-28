@@ -31,7 +31,7 @@ def prepare_host
 
   shell <<~SHELL
     /opt/puppetlabs/puppet/bin/gem uninstall zabbixapi -a
-    rm -f /etc/zabbix/.*done /tmp/zabbix_proxy.db
+    rm -rf /etc/zabbix/.*done /tmp/zabbix_proxy.db /var/lib/zabbix-proxy
     if id postgres > /dev/null 2>&1; then
       # Sessions can outlive a stopped zabbix-server; terminate them before the drop
       su - postgres -c 'psql -v ON_ERROR_STOP=1' <<'SQL'

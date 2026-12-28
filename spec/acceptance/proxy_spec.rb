@@ -60,7 +60,8 @@ describe 'zabbix::proxy class', unless: default[:platform] =~ %r{archlinux} do
           zabbix_server_host => '127.0.0.1',
           mode               => 1,
           database_type      => 'sqlite',
-          database_name      => '/tmp/zabbix_proxy.db',
+          # zabbix_proxy does not create the directory of the database file
+          database_name      => '/var/lib/zabbix-proxy/zabbix_proxy.db',
         }
         PUPPET
       end
