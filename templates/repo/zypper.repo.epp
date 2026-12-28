@@ -1,0 +1,9 @@
+<%- | String $repo_location, String $gpgkey | -%>
+[zabbix]
+name=Zabbix Official Repository
+baseurl=<%= $repo_location %>
+enabled=1
+autorefresh=1
+gpgcheck=1
+gpgkey=<%= $gpgkey %>
+type=rpm-md
