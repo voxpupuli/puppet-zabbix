@@ -88,7 +88,8 @@
 #   permission to the path specified in the optional VaultDBPath configuration parameter.
 # @param vaulturl Vault server HTTP[S] URL. System-wide CA certificates directory will be used if SSLCALocation is not specified.
 # @param snmptrapperfile Temporary file used for passing data from snmp trap daemon to the server.
-# @param snmptrapper If 1, snmp trapper process is started.
+# @param startsnmptrapper If 1, snmp trapper process is started.
+# @param snmptrapper Deprecated, use startsnmptrapper. Takes precedence over startsnmptrapper when set.
 # @param listenip
 #   IP, array of IPs, comma delimited list of IPs, or network interface that the trapper should listen on.
 # @param housekeepingfrequency How often Zabbix will perform housekeeping procedure (in hours).
@@ -263,7 +264,8 @@ class zabbix::proxy (
   $vmwarecachesize                                                            = $zabbix::params::proxy_vmwarecachesize,
   $vmwaretimeout                                                              = $zabbix::params::proxy_vmwaretimeout,
   $snmptrapperfile                                                            = $zabbix::params::proxy_snmptrapperfile,
-  $snmptrapper                                                                = $zabbix::params::proxy_snmptrapper,
+  Variant[Enum['0', '1'], Integer[0, 1]] $startsnmptrapper                    = $zabbix::params::proxy_startsnmptrapper,
+  Optional[Variant[Enum['0', '1'], Integer[0, 1]]] $snmptrapper               = undef,
   Optional[Zabbix::Proxy::Listenip] $listenip                                 = $zabbix::params::proxy_listenip,
   $housekeepingfrequency                                                      = $zabbix::params::proxy_housekeepingfrequency,
   $cachesize                                                                  = $zabbix::params::proxy_cachesize,
@@ -309,6 +311,13 @@ class zabbix::proxy (
   Boolean $manage_selinux                                                     = $zabbix::params::manage_selinux,
   Optional[Stdlib::Absolutepath] $socketdir                                   = $zabbix::params::proxy_socketdir,
 ) inherits zabbix::params {
+  if $snmptrapper != undef {
+    warning('zabbix::proxy::snmptrapper is deprecated, use zabbix::proxy::startsnmptrapper instead')
+    $_startsnmptrapper = $snmptrapper
+  } else {
+    $_startsnmptrapper = $startsnmptrapper
+  }
+
   # check osfamily, Arch is currently not supported for web
   if $facts['os']['family'] == 'Archlinux' {
     fail('Archlinux is currently not supported for zabbix::proxy ')
