@@ -126,7 +126,9 @@
 # @param additional_service_params Additional parameters to pass to the service.
 # @param service_type Systemd service type
 # @param include_dir You may include individual files or all files in a directory in the configuration file.
-# @param include_dir_purge Include dir to purge.
+# @param include_dir_purge
+#   Purge unmanaged files and subdirectories from the include dir, for example the `plugins.d` directory shipped by the zabbix-agent2 packages.
+#   Set this to `false` if you use agent 2 plugin packages that place their configuration in the include dir.
 # @param include_glob
 #   Only include files in include_dir that match this pattern, e.g. '*.conf'.
 #   The agent includes every file in include_dir when this is unset.
@@ -261,7 +263,6 @@ class zabbix::agent (
   # Set up overrides if the ensure parameter is set to 'absent'
   $dir_ensure = $ensure ? { 'absent' => $ensure, default => 'directory', }
   $file_ensure = $ensure ? { 'absent' => $ensure, default => 'file', }
-  $include_dir_force = $ensure ? { 'absent' => true, default => undef, }
   $_include_dir_purge = $ensure ? { 'absent' => true, default => $include_dir_purge, }
   $_manage_repo = $ensure ? { 'absent' => false, default => $manage_repo, }
   $_service_enable = $ensure ? { 'absent' => false, default => $service_enable, }
@@ -418,7 +419,7 @@ class zabbix::agent (
     ensure  => $dir_ensure,
     owner   => $agent_config_owner,
     group   => $agent_config_group,
-    force   => $include_dir_force,
+    force   => true,
     recurse => true,
     purge   => $_include_dir_purge,
     notify  => Service[$servicename],

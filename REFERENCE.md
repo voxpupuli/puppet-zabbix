@@ -2183,7 +2183,8 @@ Default value: `$zabbix::params::agent_include`
 
 Data type: `Any`
 
-Include dir to purge.
+Purge unmanaged files and subdirectories from the include dir, for example the `plugins.d` directory shipped by the zabbix-agent2 packages.
+Set this to `false` if you use agent 2 plugin packages that place their configuration in the include dir.
 
 Default value: `$zabbix::params::agent_include_purge`
 
