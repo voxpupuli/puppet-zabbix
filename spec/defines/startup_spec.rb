@@ -233,6 +233,15 @@ describe 'zabbix::startup', type: :define do
           it { is_expected.to contain_file('/etc/systemd/system/zabbix-server.service').with_content(%r{ExecStart=/usr/sbin/zabbix_server --foreground -c /something}) }
           it { is_expected.to contain_file('/etc/systemd/system/zabbix-server.service').with_content(%r{PIDFile=/somethingelse}) }
           it { is_expected.to contain_file('/etc/systemd/system/zabbix-server.service').with_content(%r{After=mysqld.service}) }
+          it { is_expected.to contain_file('/etc/systemd/system/zabbix-server.service').with_content(%r{^PrivateTmp=yes$}) }
+
+          context 'with private_tmp false' do
+            let :params do
+              super().merge(private_tmp: false)
+            end
+
+            it { is_expected.to contain_file('/etc/systemd/system/zabbix-server.service').with_content(%r{^PrivateTmp=no$}) }
+          end
 
           context 'and works on postgres' do
             let :params do

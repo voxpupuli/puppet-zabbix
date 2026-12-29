@@ -10,6 +10,7 @@
 # @param additional_service_params Additional parameters to pass to the service
 # @param service_type Systemd service type
 # @param manage_database When true, it will configure the database and execute the sql scripts.
+# @param private_tmp Whether to set PrivateTmp in the systemd unit. Only used for the server.
 # @param service_name Name of the service. Defaults to the resource name
 # @param agent2 Whether the agent is Zabbix agent 2
 # @example
@@ -27,6 +28,7 @@ define zabbix::startup (
   Optional[String[1]] $additional_service_params         = undef,
   String $service_type                                   = 'simple',
   Optional[Boolean] $manage_database                     = undef,
+  Boolean $private_tmp                                   = true,
   Optional[String] $service_name                         = $name,
   Boolean $agent2                                        = false,
 ) {
