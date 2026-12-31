@@ -61,7 +61,7 @@ describe 'zabbix::agent' do
       # service = facts[:os]['family'] == 'Gentoo' ? 'zabbix-agentd' : 'zabbix-agent'
 
       context 'with all defaults' do
-        it { is_expected.to contain_file(include_dir).with_ensure('directory') }
+        it { is_expected.to contain_file(include_dir).with_ensure('directory').with_purge(true).with_force(true) }
         it { is_expected.not_to contain_file(config_path).with_content %r{^EnableRemoteCommands=} }
 
         # Make sure package will be installed, service running and ensure of directory.
