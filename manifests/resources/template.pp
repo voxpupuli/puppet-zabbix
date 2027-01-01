@@ -25,8 +25,8 @@ define zabbix::resources::template (
 ) {
   file { "${template_dir}/${template_name}.xml":
     ensure => file,
-    owner  => 'zabbix',
-    group  => 'zabbix',
+    owner  => 'root',
+    group  => $zabbix::params::root_group,
     source => $template_source,
   }
 

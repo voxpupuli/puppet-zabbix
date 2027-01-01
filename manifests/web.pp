@@ -188,8 +188,8 @@ class zabbix::web (
   if $manage_resources {
     file { $zabbix_template_dir:
       ensure => directory,
-      owner  => 'zabbix',
-      group  => 'zabbix',
+      owner  => 'root',
+      group  => $zabbix::params::root_group,
       mode   => '0755',
     }
     -> class { 'zabbix::zabbixapi':
@@ -231,8 +231,8 @@ class zabbix::web (
 
   file { '/etc/zabbix/web':
     ensure  => directory,
-    owner   => 'zabbix',
-    group   => 'zabbix',
+    owner   => 'root',
+    group   => $zabbix::params::root_group,
     mode    => '0755',
     require => Package[$zabbix_web_package],
   }

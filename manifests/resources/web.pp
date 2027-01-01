@@ -12,7 +12,7 @@ class zabbix::resources::web (
   file { '/etc/zabbix/api.conf':
     ensure  => file,
     owner   => 'root',
-    group   => 'root',
+    group   => $zabbix::params::root_group,
     mode    => '0400',
     content => epp('zabbix/api.conf.epp',
       {

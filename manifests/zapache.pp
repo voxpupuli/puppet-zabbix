@@ -14,21 +14,21 @@ class zabbix::zapache (
     file { ['/var/lib/zabbixsrv/','/var/lib/zabbixsrv/externalscripts/']:
       ensure => directory,
       owner  => 'root',
-      group  => 'root',
+      group  => $zabbix::params::root_group,
       mode   => '0755',
     }
     file { '/var/lib/zabbixsrv/externalscripts/zapache':
       ensure => file,
       source => 'puppet:///modules/zabbix/zapache/zapache',
       owner  => 'root',
-      group  => 'root',
+      group  => $zabbix::params::root_group,
       mode   => '0755',
     }
     file { '/etc/zabbix/zabbix_agentd.d/userparameter_zapache.conf':
       ensure  => file,
       source  => 'puppet:///modules/zabbix/zapache/userparameter_zapache.conf.sample',
       owner   => 'root',
-      group   => 'root',
+      group   => $zabbix::params::root_group,
       mode    => '0644',
       require => Package['zabbix-agent'],
       notify  => Service['zabbix-agent'],
@@ -37,7 +37,7 @@ class zabbix::zapache (
       ensure  => file,
       source  => 'puppet:///modules/zabbix/zapache/httpd-server-status.conf.sample',
       owner   => 'root',
-      group   => 'root',
+      group   => $zabbix::params::root_group,
       mode    => '0644',
       require => [Package['zabbix-agent'],Package['httpd']],
       notify  => Service['httpd'],

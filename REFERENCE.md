@@ -2572,6 +2572,20 @@ Default value: `$zabbix::params::javagateway_timeout`
 
 This class manages zabbix server parameters
 
+#### Parameters
+
+The following parameters are available in the `zabbix::params` class:
+
+* [`root_group`](#-zabbix--params--root_group)
+
+##### <a name="-zabbix--params--root_group"></a>`root_group`
+
+Data type: `String[1]`
+
+Group name used for root-owned files and directories.
+
+Default value: `'root'`
+
 ### <a name="zabbix--php"></a>`zabbix::php`
 
 Install a version of PHP supported by Zabbix on system where the default one is too old
