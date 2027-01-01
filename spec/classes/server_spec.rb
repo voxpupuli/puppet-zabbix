@@ -25,6 +25,8 @@ describe 'zabbix::server' do
         it { is_expected.to contain_file('/etc/zabbix/zabbix_server.conf').with_content %r{^AlertScriptsPath=/usr/lib/zabbix/alertscripts$} }
 
         it { is_expected.to contain_apt__source('zabbix') } if facts[:os]['family'] == 'Debian'
+
+        it { is_expected.to contain_package('php').with_ensure('8.2').with_provider('dnfmodule') } if facts[:os]['family'] == 'RedHat' && facts[:os]['release']['major'] == '8'
       end
 
       if facts[:os]['family'] == 'RedHat'

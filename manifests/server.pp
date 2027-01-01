@@ -365,9 +365,11 @@ class zabbix::server (
   }
 
   # If necessary, install correct PHP version
-  class { 'zabbix::php':
-    manage_php     => $manage_php,
-    zabbix_version => $zabbix_version,
+  unless defined(Class['zabbix::php']) {
+    class { 'zabbix::php':
+      manage_php     => $manage_php,
+      zabbix_version => $zabbix_version,
+    }
   }
 
   # Installing the packages

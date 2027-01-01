@@ -10,6 +10,9 @@
 # @param manage_repo
 #   When true, it will create repository for installing the webinterface.
 # @param zabbix_version This is the zabbix version.
+# @param manage_php
+#   If set, version of PHP to install on systems where default one is not supported by Zabbix (EL8, and EL9 with Zabbix 8.0 or newer).
+#   Defaults to 8.2 on EL8, and on EL9 for Zabbix 8.0 or newer.
 # @param zabbix_timezone The current timezone for vhost configuration needed for the php timezone. Example: Europe/Amsterdam
 # @param zabbix_template_dir The directory where all templates are stored before uploading via API
 # @param zabbix_package_state The state of the package that needs to be installed: present or latest.
@@ -103,6 +106,7 @@ class zabbix::web (
   $database_type                                                      = $zabbix::params::database_type,
   $manage_repo                                                        = $zabbix::params::manage_repo,
   $zabbix_version                                                     = $zabbix::params::zabbix_version,
+  Optional[String] $manage_php                                        = undef,
   $zabbix_timezone                                                    = $zabbix::params::zabbix_timezone,
   $zabbix_package_state                                               = $zabbix::params::zabbix_package_state,
   $zabbix_template_dir                                                = $zabbix::params::zabbix_template_dir,
@@ -166,6 +170,14 @@ class zabbix::web (
     }
   }
 
+  # If necessary, install correct PHP version
+  unless defined(Class['zabbix::php']) {
+    class { 'zabbix::php':
+      manage_php     => $manage_php,
+      zabbix_version => $zabbix_version,
+    }
+  }
+
   # use the correct db.
   case $database_type {
     'postgresql': {
@@ -223,7 +235,7 @@ class zabbix::web (
       package { "zabbix-web-${db}":
         ensure  => $zabbix_package_state,
         before  => Package[$zabbix_web_package],
-        require => Class['zabbix::repo'],
+        require => [Class['zabbix::repo'], Class['zabbix::php']],
         tag     => 'zabbix',
       }
     }
@@ -240,7 +252,7 @@ class zabbix::web (
   package { $zabbix_web_package:
     ensure  => $zabbix_package_state,
     before  => File['/etc/zabbix/web/zabbix.conf.php'],
-    require => Class['zabbix::repo'],
+    require => [Class['zabbix::repo'], Class['zabbix::php']],
     tag     => 'zabbix',
   }
 
