@@ -53,7 +53,7 @@ With the 0.4.0 release, you can - when you have configured exported resources - 
 
 Be aware when you have a lot of hosts, it will increase the puppet runtime on the zabbix-server host. It will check via the zabbix-api if hosts exits and costs time.
 
-This module make uses of this gem: https://github.com/express42/zabbixapi
+This module make uses of this gem: https://github.com/markt-de/zabbixapi
 With this gem it is possible to create/update hosts/proxy in ruby easy.
 
 ## Upgrade
